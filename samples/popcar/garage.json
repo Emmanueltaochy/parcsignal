@@ -1,0 +1,24 @@
+{
+  "nom": "POP Car",
+  "adresse": "9 bis Avenue Eudoxie Nonge, 97490 Sainte-Clotilde",
+  "telephone": "06 92 51 51 69",
+  "slogan": "POP Car – L'occasion d'acheter moins cher !",
+  "couleurs": { "navy": "#002452", "rouge_fonce": "#760000", "gris_fond": "#CEC3C1", "blanc": "#FFFFFF" },
+  "police": "Poppins (validée par le client) — 800 italique pour marque/modèle/prix, 700 italique pour les valeurs des pastilles",
+  "horaires": ["Lundi au vendredi : 08h30–12h / 14h–18h", "Samedi : 08h30–12h45"],
+  "horaires_courts": "Lun–Ven 8h30–12h / 14h–18h • Sam 8h30–12h45",
+  "canaux": { "facebook": true, "instagram": false },
+  "photos_attendues": ["avant gauche", "avant droit", "arrière gauche", "arrière droit", "tableau de bord"],
+  "carrousel_max": 9,
+  "export": { "banniere_largeur_px": 3840, "story_largeur_px": 2160, "jpg_qualite": 100, "photos_en_resolution_origine": true },
+  "regles": {
+    "expressions_interdites": ["reprise", "garantie", "extension de garantie", "waze"],
+    "mentions_obligatoires": ["✅ Révision et contrôle technique OK", "💳 Financement possible en partenariat avec Maison de Crédit (CDI obligatoire)"],
+    "story_sans_waze": true,
+    "masquer_plaques": false,
+    "detourage_banniere": true,
+    "couleur_carrosserie": "ne pas reprendre la couleur de la fiche papier (souvent fausse, ex. « Mangrove Green » pour une voiture blanche)"
+  },
+  "gabarit_texte": "🚗 {MARQUE} {MODELE} {finition}\n⚙️ {ch} CH\n⛽ {energie}\n📅 Année {annee} – 1ère mise en circulation : {mec}\n🛣️ {km} km – kilométrage garanti\n\n💥 PRIX : {prix} €\n\n✅ Révision et contrôle technique OK\n💳 Financement possible en partenariat avec Maison de Crédit (CDI obligatoire)\n\n📞 06 92 51 51 69\n📍 POP Car – 9 bis Avenue Eudoxie Nonge, 97490 Sainte-Clotilde\n\n🕐 Lundi au vendredi : 08h30–12h / 14h–18h\n🕐 Samedi : 08h30–12h45\n\n✨ {accroche}\n🚘 POP Car – L'occasion d'acheter moins cher !",
+  "champ_ia": "{accroche} : une phrase courte et positive sur la voiture (la seule partie rédigée par l'IA), relue au même contrôle de règles"
+}

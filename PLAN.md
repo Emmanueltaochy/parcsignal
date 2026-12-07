@@ -18,40 +18,63 @@
 
 ## 0 bis. Ce que révèlent `/landing` et `/samples`
 
-### Bannière Nad Autos
-- La bannière **n'est pas un montage sur la photo 3/4 avant gauche** : c'est une **photo dédiée, prise devant l'enseigne NAD AUTOS** (pour la Clio, c'est `02-avant-droit.jpg`, recadrée et rehaussée). Le fond (enseigne, palmiers, Audi garée) est le même sur les trois bannières : le garage a un **emplacement photo** devant l'enseigne.
-  → Chaque garage aura une **« vue bannière »** paramétrable (Nad Autos : vue 2, avant droit devant l'enseigne). L'écran de prise de vue le dira : « Avant droit — garez la voiture devant l'enseigne ».
-  → Pour l'i10 et le T-Roc, cette photo n'est pas dans les échantillons : **seule la bannière Clio peut servir de test de comparaison**. Si possible, fournir la photo « devant l'enseigne » de l'i10 et du T-Roc.
-- La photo est **rehaussée** (contraste, saturation, netteté : rendu « ChatGPT »). On reproduit ce rendu par un préréglage sharp fixe par garage, sans IA générative (une IA qui redessine la voiture modifierait le produit vendu).
-- Mise en page relevée : cadre rouge `#E8101A`, bandeau noir avec **marque + modèle** (italique grasse condensée), **motorisation** dessous, **finition dans une pastille rouge** (absente si pas de finition, cas T-Roc), rond logo au centre, bandeau « TARIF : 10 900 € » en biais, 6 pictos, pied « VÉHICULE RÉVISÉ / CT / FINANCEMENT POSSIBLE ».
-  → La version doit être découpée en **motorisation** (`TCe 90`, `1.0 67 ch`) + **finition** (`Équilibre`, `Eco Initia`). Champs séparés dans la fiche, pré-découpés par l'IA, modifiables.
-- Formats d'origine : Clio **carré** (1254²), i10 et T-Roc **4:5** (1122×1402). On produit 1080×1080 et 1080×1350 ; le 4:5 est utilisé dans le carrousel.
-- Les bannières d'origine varient entre elles (« MANUELLE / BOÎTE » vs « BOÎTE MANUELLE ») : on fige **une** version, à faire valider par le garage.
-- Pas de police ni de logo source : polices Google Fonts OFL les plus proches (Barlow Condensed ExtraBold Italic, Montserrat Bold), logo recadré de la bannière en attendant une photo nette de l'enseigne. Critère retenu : **« le garage ne voit pas la différence sur son téléphone »**, mesuré par une comparaison d'images avec seuil + validation visuelle du garage.
+### Principe commun des bannières : détourage + décor fixe
+Les bannières des deux garages sont un **montage** : la voiture est **détourée** puis posée sur un **décor fixe propre au garage**. Le détourage est donc **obligatoire en Phase 1** (et non une option).
 
-### Story Nad Autos
-Spécification Canva complète (positions au pixel) : gabarit direct, comparé aux 3 aperçus de référence. Règles de repli des vues manquantes et de réduction du titre encodées. Publiée ~3 min après le carrousel, sur Instagram **et** Facebook (répond à la question 11).
+Chaîne de rendu (worker) :
+1. photo source = « vue bannière » du garage (avant droit ; repli : avant gauche) ;
+2. détourage via `BackgroundRemover` (Photoroom en production, coût ~0,02 $/image ; implémentation locale ou factice en démo) ;
+3. retouche fixe de la voiture détourée (contraste, saturation, netteté : préréglage sharp par garage) + ombre portée au sol ;
+4. composition Playwright : décor → voiture → bandeaux, logo, textes → export.
+
+Pas d'IA générative sur la voiture : elle redessinerait le produit vendu.
+
+### Bannière Nad Autos
+- **Décor à reconstruire une fois** (enseigne NAD AUTOS, palmiers, parc, Audi garée), sans voiture au premier plan. `clio/02-avant-droit.jpg` est en fait déjà une sortie ChatGPT (voiture posée sur ce décor), pas une photo brute.
+  → Méthode : demander au garage une photo de l'emplacement vide ; à défaut, reconstruire le décor une fois par retouche à partir des trois bannières. Le décor est un **fichier de charte** (téléversé dans les réglages), pas du code.
+- Les trois bannières (Clio 1:1, i10 et T-Roc 4:5) servent de **références de comparaison**.
+- Mise en page : cadre rouge `#E8101A`, bandeau noir avec **marque + modèle** (italique grasse condensée), **motorisation** dessous, **finition dans une pastille rouge** (absente si pas de finition, cas T-Roc), rond logo au centre, « TARIF : 10 900 € » en biais, 6 pictos, pied « VÉHICULE RÉVISÉ / CT · FINANCEMENT POSSIBLE ».
+- Picto boîte : **« MANUELLE »** en valeur, **« BOÎTE »** dessous ; si le nombre de rapports est connu : **« BOÎTE (6 RAPPORTS) »**.
+- La version est découpée en **motorisation** (`TCe 90`, `1.0 67 ch`) + **finition** (`Équilibre`, `Eco Initia`), champs séparés pré-remplis par l'IA, modifiables.
+- Polices OFL proches (Barlow Condensed ExtraBold Italic, Montserrat Bold), logo recadré en attendant mieux. Critère : **« le garage ne voit pas la différence sur son téléphone »** (comparaison d'images avec seuil + validation visuelle).
+
+### Bannière Pop Car
+- Paysage **1586×992**, exportée en **3840 px de large**, JPG qualité 100. Police **Poppins** (800 italique marque/modèle/prix, 700 italique pastilles).
+- Calques : photo avant droit dans la fenêtre transparente du décor (`fond-banniere.png`, zone transparente 0,150 → 976,772) → décor → logo HD (avec **aplats blancs sous les lettres transparentes**) → **voiture détourée, grande** (bord gauche à x=0, jusqu'aux pastilles x≈990, roues au-dessus du bandeau y≤765) → textes.
+- Pastilles : puissance (ch), énergie, année + 1re mise en circulation, km « Kilométrage garanti », CV fiscaux ; prix « 7 900 € TTC » incliné ~3°.
+- `banniere-originale-v1-…png` contient « Reprise possible » : **référence de mise en page uniquement, jamais reproduite**.
+
+### Stories
+- Nad Autos : spécification Canva au pixel (`story-spec.md`), 1080×1920, 3 aperçus de référence. Publiée ~3 min après le carrousel, Instagram **et** Facebook.
+- Pop Car : même structure, bandeaux bleu marine, logo en haut à droite, **jamais « Waze »** → « 📍 POP CAR — Sainte-Clotilde » + adresse ; **2160×3840**.
+  → Un seul gabarit de story paramétré (couleurs, logo, pied de page, dimensions), pas deux copies.
 
 ### Texte
-Les trois `post-publie.txt` sont reproduits exactement par le gabarit de `garage.json` : ce sont les **tests de non-régression** du moteur de texte. Nouvelle règle à encoder : **ne jamais mentionner la garantie**, même si elle figure sur la fiche. Le nombre de rapports n'est pas sur la fiche papier : il vient de l'API SIV ou de la saisie.
+- Les `post-publie.txt` (3 Nad Autos + 1 Pop Car) sont les **tests de non-régression** du moteur de texte : reproduits caractère pour caractère.
+- Nad Autos : aucun champ rédigé par l'IA. Pop Car : **une seule ligne IA**, l'accroche `✨`, soumise au même contrôle de règles.
+- Règles par garage, avec un piège testé : Pop Car interdit « garantie » mais impose « kilométrage garanti ». Les expressions interdites sont des **mots entiers** (« garantie » ne doit pas attraper « garanti »).
+- Pop Car : ne **jamais** reprendre la couleur de la fiche papier (souvent fausse).
+- Nouveaux champs : puissance réelle en ch (Pop Car), date de 1re mise en circulation.
+
+### Différences produit apportées par Pop Car
+| Sujet | Nad Autos | Pop Car | Conséquence |
+|---|---|---|---|
+| Canaux auto | Instagram + Facebook | **Facebook seulement** | Canaux activés par garage ; la connexion Meta n'exige pas de compte Instagram |
+| Vues | 8 (+2 libres) | **5** (pas de sièges) | Liste de vues **par garage** |
+| Carrousel | ≤ 10 | **≤ 9** | Maximum par garage |
+| Résolution | 1080 | **4K**, photos d'origine, JPG q100 | Taille d'export par gabarit. ⚠️ Facebook limite la taille des photos envoyées par l'API (de l'ordre de 4 Mo, à vérifier) : on réduit la qualité JPEG au minimum nécessaire si besoin |
 
 ### Doublon
-`clio/doublon-de-03.jpg` = `03-arriere-gauche.jpg` ré-encodé : test direct du dHash. Pour le classement des vues, les tests utiliseront des copies aux noms aléatoires.
+`clio/doublon-de-03.jpg` = `03-arriere-gauche.jpg` ré-encodé : test direct du dHash. Classement des vues testé sur des copies aux noms aléatoires.
 
-### Pop Car
-- Charte **très différente** : format **paysage 3:2** (1200×801), photo fondue vers le blanc, éclat « POP Car », pictos en pilules, prix en biais, pied de page bleu avec téléphone, adresse, horaires.
-  → Les formats de bannière sont **définis par gabarit**, pas fixés à 4:5 et 1:1. Instagram accepte le 3:2 (ratio max 1,91:1), mais tout le carrousel prendra ce ratio.
-- La bannière affiche **« Reprise possible »** : la règle anti-reprise est bien **propre à Nad Autos**.
-- **Accord écrit de Pop Car** requis avant tout usage public (la landing l'utilise déjà comme exemple : à vérifier).
-
-### Landing : écarts avec le brief
-| La landing promet | Le brief prévoit | Proposition |
-|---|---|---|
-| Découverte : « **Photos studio et plaques masquées** » | options désactivées par défaut, hors Phase 1 | Livrer les deux options en **Phase 1** (Photoroom pour le détourage, masquage de plaque par détection + flou) **ou** retirer la ligne de la landing |
-| « **Vidéo IA** », Reel « avec musique et options » (Pro) | diaporama ffmpeg, **Phase 3** | Écrire « Vidéo verticale » sans « IA » ; ne pas vendre Pro comme complet avant la Phase 3 (ou afficher « bientôt ») |
-| Pro : « relancer les VO qui restent sur le parc », « publicités Meta locales » | **Phase 3** | Même remarque |
-| « Votre annonce prête en **30 secondes** » | — | Objectif mesuré : supports générés en ≤ 30 s après la dernière photo (test de performance) |
-| « Voir une démo de 60 sec » | — | Le mode démo hors-ligne sert aussi de support à cette vidéo |
+### Landing : alignement décidé
+| Promesse de la landing | Décision |
+|---|---|
+| Découverte : « Photos studio » | **Détourage livré en Phase 1** (obligatoire pour la bannière) |
+| Découverte : « plaques masquées » | **Option livrée en Phase 1, désactivée par défaut** |
+| « Vidéo IA » | Landing corrigée : « vidéo verticale », sans « IA » |
+| Pro : vidéo, relances, pub Meta locale | Phase 3 : afficher « bientôt » d'ici là |
+| « Annonce prête en 30 secondes » | Objectif mesuré : supports générés ≤ 30 s après la dernière photo |
 
 ## 1. Architecture
 
@@ -99,11 +122,11 @@ model Garage {            // locataire
   brand        Brand?
   textTemplate TextTemplate?
   rules        GarageRule[]
-  settings     GarageSettings   // maskPlates=false, backgroundRemoval=false, defaultChannels…
+  settings     Json  // canaux actifs, liste des vues, vue bannière, carrousel max, tailles d'export, maskPlates=false…
   memberships, vehicles, channelConnections, subscription, costEvents
 }
 
-model Brand { garageId, logoKey, logoSvgKey?, primary, secondary, accent, textColor,
+model Brand { garageId, logoKey, logoSvgKey?, bannerBackdropKey /* décor fixe */, primary, secondary, accent, textColor,
               fontFamily, templateSlug /* "nad-autos" | "generic" */, mentions (Json) }
 
 model TextTemplate { garageId, body /* syntaxe {{marque}} … */, version, updatedAt }
@@ -117,7 +140,7 @@ model Membership { userId, garageId, role /* OWNER | SELLER */ }
 model Vehicle {           // fiche VO
   id, garageId, createdById, createdAt,
   plate, vin?, make, model, version?, engine? /* « TCe 90 » */, trim? /* « Équilibre » */, year, firstRegistration?, energy,
-  fiscalPower?, gearbox /* MANUAL | AUTO */, gears?, seats?, color?,
+  fiscalPower?, powerHp? /* ch */, gearbox /* MANUAL | AUTO */, gears?, seats?, color?,
   mileage?, price?, strikePrice?, options String[], optionsFreeText?,
   generatedAt?, status /* DRAFT | READY | PUBLISHED | RESERVED | SOLD | ARCHIVED */,
   plateLookupId?, validatedAt?, validatedById?
@@ -262,7 +285,7 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 | 1 | Squelette : Next.js + TS + Tailwind + PWA (manifest, icônes, service worker), Prisma + schéma, docker-compose (pg, redis, minio), Auth.js, README, `.env.example`, CI GitHub Actions | lint, typecheck, Vitest vide |
 | 2 | Multi-garage, rôles, réglages garage (charte, adresse, horaires, Waze, vue bannière), gabarit de texte + règles (données), seed depuis `samples/nadautos/garage.json` | les 3 `post-publie.txt` reproduits **à l'identique** ; « reprise » et « garantie » sous toutes leurs formes ; prix barré |
 | 3 | Fiche VO (version découpée en motorisation + finition) : scan OCR (tesseract.js + regex SIV `AA-123-AA`), saisie manuelle, `PlateProvider` (2 fournisseurs + cache + Fake), champs complémentaires, quota | normalisation plaque, fallback, cache, quota |
-| 4 | **Bannière** Nad Autos 4:5 et 1:1 (Playwright, worker, préréglage photo sharp) + gabarit Pop Car 3:2 + gabarit générique | **comparaison d'images vs `samples/nadautos/clio/00-banniere.png`** (seuil) + planche avant/après pour validation du garage |
+| 4 | **Détourage** (`BackgroundRemover` : Photoroom + local/factice) + **bannières** Nad Autos 4:5 et 1:1, Pop Car 1586×992 @3840 (Playwright, worker) + option plaques masquées | **comparaison d'images** vs les 3 bannières Nad Autos et l'aperçu Pop Car (seuil) + planche avant/après pour validation du garage |
 | 5 | Prise de vue guidée, import galerie (HEIC → JPEG), dHash doublons, classement IA des vues | `doublon-de-03.jpg` détecté ; vues manquantes (T-Roc, i10 : pas d'avant droit) ; classement sur noms aléatoires |
 | 6 | Texte (gabarit + LLM + règles), story (spec Canva, comparée aux 3 aperçus), affichette PDF, carrousel, écran de vérification (réordonner, éditer), téléchargements, kits Leboncoin / Marketplace | parcours E2E mobile complet en mode démo |
 
@@ -291,9 +314,6 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 
 ## 11. Questions ouvertes
 
-1. **Photo « devant l'enseigne »** de l'i10 et du T-Roc, pour tester trois bannières au lieu d'une.
-2. **Landing vs Phase 1** : livrer détourage + plaques masquées dès la Phase 1, ou retirer « Photos studio et plaques masquées » de Découverte ? Et retirer « IA » de « vidéo IA » ?
-3. **Ordre des vues** : la vue 2 (avant droit) devient la photo de bannière devant l'enseigne chez Nad Autos. OK ?
-4. **Libellé boîte** sur la bannière : « MANUELLE / BOÎTE (6 RAPPORTS) » (Clio) ou « BOÎTE MANUELLE (6 RAPPORTS) » (T-Roc) ?
-5. **Pop Car** : gabarit de texte, règles, horaires, et accord écrit pour l'usage public de sa bannière.
-6. Société qui facture, nom de domaine, clé API plaque (cf. § 0).
+1. **Décor Nad Autos** : le garage peut-il prendre une photo de l'emplacement vide devant l'enseigne (même cadrage) ? Sinon je reconstruis le décor par retouche.
+2. **Vue bannière Nad Autos** quand l'avant droit manque (i10, T-Roc) : on prend l'avant gauche tel quel (voiture tournée dans l'autre sens) ? Inverser l'image en miroir retournerait aussi la plaque et les logos.
+3. Société qui facture, nom de domaine, clé API plaque et clé Photoroom : plus tard.
