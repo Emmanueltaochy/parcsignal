@@ -13,9 +13,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ key: str
   try {
     const body = await new LocalStorage().get(key);
     const ext = key.split(".").pop()?.toLowerCase() ?? "";
-    return new Response(new Uint8Array(body), {
-      headers: { "Content-Type": TYPES[ext] ?? "application/octet-stream", "Cache-Control": "private, max-age=3600" },
-    });
+    const dl = url.searchParams.get("dl");
+    const headers: Record<string, string> = { "Content-Type": TYPES[ext] ?? "application/octet-stream", "Cache-Control": "private, max-age=3600" };
+    if (dl) headers["Content-Disposition"] = `attachment; filename="${dl.replace(/[^\w.-]/g, "_")}"`;
+    return new Response(new Uint8Array(body), { headers });
   } catch {
     return new Response("Introuvable", { status: 404 });
   }

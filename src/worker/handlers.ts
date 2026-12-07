@@ -1,5 +1,6 @@
 import type { HandlerMap } from "@/lib/queue";
 import { classifyPhoto } from "@/server/photos";
+import { generateAll } from "@/server/studio";
 
 /** Toutes les tâches de fond. Chaque PR ajoute les siennes ici. */
 export const handlers: HandlerMap = {
@@ -9,5 +10,8 @@ export const handlers: HandlerMap = {
   },
   async classifyPhoto({ photoId }) {
     await classifyPhoto(photoId);
+  },
+  async generate({ vehicleId }) {
+    await generateAll(vehicleId);
   },
 };

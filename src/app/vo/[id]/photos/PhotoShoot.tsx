@@ -213,7 +213,9 @@ export function PhotoShoot({ vehicleId, views, photos, alerts, resizeTo, initial
           );
         })}
       </ul>
-      <p className="text-moss">La suite (bannière, carrousel, texte) arrive dans la prochaine version.</p>
+      <a href={`/vo/${vehicleId}/studio`} className="btn btn-primary text-lg">
+        Créer les supports →
+      </a>
     </section>
   );
 }

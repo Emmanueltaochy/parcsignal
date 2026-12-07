@@ -10,6 +10,8 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { DEFAULT_SETTINGS, POPCAR_SETTINGS } from "../src/domain/garage/settings";
 import { normalizeTemplate, pilotGarageFacts, pilotRules, type PilotGarageJson } from "../src/domain/garage/pilots";
 import type { Rule } from "../src/domain/text/rules";
+import { storage } from "../src/server/storage";
+import { POPCAR_LOGO_HOLES, fillLogoHoles } from "../src/server/render/logo";
 
 const db = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL! }) });
 const readJson = (p: string): PilotGarageJson & Record<string, any> => JSON.parse(readFileSync(p, "utf8"));
@@ -92,6 +94,21 @@ async function main() {
     textTemplate: normalizeTemplate("pop-car", pop.gabarit_texte),
     rules: pilotRules(pop),
   });
+
+  // Fichiers de charte : logo et décor de bannière, dans le stockage (S3 ou disque local).
+  const s = storage();
+  const brandKey = (garageId: string, name: string) => `garages/${garageId}/brand/${name}`;
+  const nadLogo = brandKey(nadGarage.id, "logo-rond-provisoire.png");
+  await s.put(nadLogo, readFileSync("samples/nadautos/charte/logo-rond-provisoire.png"), "image/png");
+  // Décor Nad Autos : à reconstruire (photo de l'emplacement vide demandée au garage). Sans décor,
+  // la bannière pose la photo entière.
+  await db.brand.update({ where: { garageId: nadGarage.id }, data: { logoKey: nadLogo } });
+
+  const popLogo = brandKey(popGarage.id, "logo-hd-plein.png");
+  const popDecor = brandKey(popGarage.id, "fond-banniere.png");
+  await s.put(popLogo, await fillLogoHoles(readFileSync("samples/popcar/charte/logo-hd-sans-fond.png"), POPCAR_LOGO_HOLES), "image/png");
+  await s.put(popDecor, readFileSync("samples/popcar/charte/fond-banniere.png"), "image/png");
+  await db.brand.update({ where: { garageId: popGarage.id }, data: { logoKey: popLogo, bannerBackdropKey: popDecor } });
 
   const user = await db.user.upsert({
     where: { email: DEMO_EMAIL },

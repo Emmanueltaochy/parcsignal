@@ -18,7 +18,11 @@ export interface Storage {
   signedUrl(key: string, ttlSeconds?: number): Promise<string>;
   /** URL pour l'interface (relative en local, pour suivre l'hôte de la page). */
   displayUrl(key: string, ttlSeconds?: number): Promise<string>;
+  /** Lien qui télécharge le fichier sous ce nom. */
+  downloadUrl(key: string, filename: string, ttlSeconds?: number): Promise<string>;
 }
+
+const safeName = (n: string) => n.replace(/[^\w.-]/g, "_");
 
 const SAFE_KEY = /^[a-zA-Z0-9][a-zA-Z0-9/_.-]*$/;
 export function assertSafeKey(key: string) {
@@ -65,6 +69,9 @@ export class LocalStorage implements Storage {
     const expires = Math.floor(Date.now() / 1000) + ttlSeconds;
     return `/api/fichiers/${key}?e=${expires}&s=${signLocal(key, expires)}`;
   }
+  async downloadUrl(key: string, filename: string, ttlSeconds = 3600) {
+    return `${await this.displayUrl(key, ttlSeconds)}&dl=${encodeURIComponent(safeName(filename))}`;
+  }
 }
 
 export class S3Storage implements Storage {
@@ -103,6 +110,14 @@ export class S3Storage implements Storage {
   }
   displayUrl(key: string, ttlSeconds = 3600) {
     return this.signedUrl(key, ttlSeconds);
+  }
+  async downloadUrl(key: string, filename: string, ttlSeconds = 3600) {
+    const [{ GetObjectCommand }, { getSignedUrl }] = await Promise.all([
+      import("@aws-sdk/client-s3"),
+      import("@aws-sdk/s3-request-presigner"),
+    ]);
+    const cmd = new GetObjectCommand({ Bucket: this.bucket, Key: key, ResponseContentDisposition: `attachment; filename="${safeName(filename)}"` });
+    return getSignedUrl(await this.client, cmd, { expiresIn: ttlSeconds });
   }
 }
 

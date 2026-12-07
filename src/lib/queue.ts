@@ -12,6 +12,8 @@ export type JobPayloads = {
   ping: { at: string };
   /** Analyse IA d'une photo (vue reconnue, qualité). */
   classifyPhoto: { photoId: string };
+  /** Production de tous les supports d'un VO (bannières, story, carrousel, affichette, texte). */
+  generate: { vehicleId: string };
   // Ajoutés par les PR suivantes : render, publish, video…
 };
 export type JobName = keyof JobPayloads;

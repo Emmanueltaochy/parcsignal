@@ -53,6 +53,11 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
         <Link href={`/vo/${vehicle.id}/photos`} className={`btn mt-3 w-full ${missing.length === 0 ? "btn-primary" : "btn-ghost"}`}>
           Photos ({photoCount}/{viewCount})
         </Link>
+        {photoCount > 0 && missing.length === 0 && (
+          <Link href={`/vo/${vehicle.id}/studio`} className="btn btn-ghost mt-3 w-full">
+            Supports et publication
+          </Link>
+        )}
       </section>
 
       <VehicleForm
