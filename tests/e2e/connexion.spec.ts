@@ -7,6 +7,6 @@ test("connexion par lien magique puis accueil du garage", async ({ page }) => {
   await login(page);
   await expect(page.getByRole("heading", { name: "NAD AUTOS" })).toBeVisible();
   await expect(page.getByText("VO ce mois")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Nouveau VO/ })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Nouveau VO/ })).toBeVisible();
   await expect(page.getByRole("status")).toContainText("Mode démo");
 });

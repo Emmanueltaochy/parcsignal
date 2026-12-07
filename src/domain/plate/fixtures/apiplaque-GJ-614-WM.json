@@ -1,0 +1,23 @@
+{
+  "data": {
+    "erreur": "",
+    "immat": "GJ614WM",
+    "marque": "HYUNDAI",
+    "modele": "I10 III",
+    "version": "1.0 67",
+    "sra_commercial": "1.0 67 EDITION 1",
+    "date1erCir_us": "2022-10-05",
+    "energieNGC": "ESSENCE",
+    "type_moteur": "Essence",
+    "puisFisc": "4",
+    "puisFiscReelCH": "67 CH",
+    "boite_vitesse": "M",
+    "nr_passagers": "",
+    "nb_portes": "0",
+    "couleur": "",
+    "carrosserie": "Berline bicorps trois ou cinq portes",
+    "carrosserieCG": "BREAK",
+    "genreVCGNGC": "VP",
+    "vin": "NLHXXXXXXXXXXXXXX"
+  }
+}

@@ -20,3 +20,20 @@ export async function login(page: Page, email = "demo@parcsignal.test") {
     .toBeTruthy();
   await page.goto(link!);
 }
+
+/** Repart d'un parc vide pour les garages de démonstration. Jamais en production. */
+export async function resetDemoVehicles() {
+  if (process.env.NODE_ENV === "production") throw new Error("Refusé en production");
+  const { default: pg } = await import("pg");
+  const client = new pg.Client({
+    connectionString: process.env.DATABASE_URL ?? "postgresql://parcsignal:parcsignal@localhost:5432/parcsignal",
+  });
+  await client.connect();
+  try {
+    await client.query(
+      `DELETE FROM "Vehicle" WHERE "garageId" IN (SELECT id FROM "Garage" WHERE slug IN ('nad-autos', 'pop-car'))`,
+    );
+  } finally {
+    await client.end();
+  }
+}

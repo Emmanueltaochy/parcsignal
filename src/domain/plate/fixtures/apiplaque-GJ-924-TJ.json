@@ -1,0 +1,23 @@
+{
+  "data": {
+    "erreur": "",
+    "immat": "GJ924TJ",
+    "marque": "RENAULT",
+    "modele": "CLIO 5",
+    "version": "1.0 TCE",
+    "sra_commercial": "1.0 TCE 90 EQUILIBRE",
+    "date1erCir_us": "2022-09-30",
+    "energieNGC": "ESSENCE",
+    "type_moteur": "Essence",
+    "puisFisc": "5",
+    "puisFiscReelCH": "91 CH",
+    "boite_vitesse": "M",
+    "nr_passagers": "",
+    "nb_portes": "0",
+    "couleur": "",
+    "carrosserie": "Berline bicorps trois ou cinq portes",
+    "carrosserieCG": "BREAK",
+    "genreVCGNGC": "VP",
+    "vin": "VF1XXXXXXXXXXXXXX"
+  }
+}

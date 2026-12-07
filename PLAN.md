@@ -16,6 +16,23 @@
 | Société qui facture (raison sociale, SIRET, régime TVA) | **à fournir** — ne bloque pas la Phase 1 |
 | Nom de domaine | **à fournir** — nécessaire avant la Phase 2 (e-mails, revue Meta, URL publiques des médias) |
 
+## 0 ter. Plaques réunionnaises : vérifié le 7 décembre 2026
+
+Appel réel à apiplaqueimmatriculation.com (jeton de démonstration) sur les trois plaques des échantillons :
+
+| Plaque | Résultat | Écart avec l'annonce publiée |
+|---|---|---|
+| GJ-924-TJ | RENAULT CLIO 5, « 1.0 TCE 90 EQUILIBRE », 30/09/2022, essence, 5 CV, 91 ch, manuelle | modèle avec génération (« CLIO 5 ») |
+| GJ-320-WM | HYUNDAI I10 III, « 1.0 MPi », 05/10/2022, essence, 4 CV, 67 ch, manuelle | **pas de finition** (« Eco Initia » à saisir) |
+| GJ-614-WM | HYUNDAI I10 III, « 1.0 67 EDITION 1 », 05/10/2022, essence, 4 CV, 67 ch, manuelle | **finition fausse** (la fiche papier dit « ECO Initia ») |
+
+- Les plaques DOM fonctionnent.
+- Jamais renvoyés : **places, couleur, nombre de rapports** → champs « à compléter ».
+- La finition est absente ou fausse dans 2 cas sur 3 → toujours modifiable, avec un message « vérifiez la finition ».
+- Le modèle est nettoyé (génération retirée, casse : « i10 ») et le libellé commercial découpé en motorisation + finition.
+- Les réponses (VIN masqué) servent de jeux de test et de données au mode démo.
+- Fournisseur de secours : l'interface est prête, mais aucun second fournisseur n'est branché tant que son format de réponse n'est pas vérifié avec une vraie clé.
+
 ## 0 bis. Ce que révèlent `/landing` et `/samples`
 
 ### Principe commun des bannières : détourage + décor fixe
@@ -278,7 +295,7 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 
 ## 9. Phasage en PR
 
-Avancement : **PR 1 ✅** (squelette) · **PR 2 ✅** (réglages garage, moteur de texte et règles).
+Avancement : **PR 1 ✅** (squelette) · **PR 2 ✅** (réglages garage, moteur de texte et règles) · **PR 3 ✅** (fiche VO, plaque, OCR).
 
 **Phase 1 — Studio**
 

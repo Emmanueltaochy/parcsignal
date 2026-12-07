@@ -2,6 +2,16 @@ import Link from "next/link";
 import { signOut } from "@/auth";
 import { currentMembership } from "@/lib/session";
 import { switchGarage } from "./actions";
+import { formatPriceEur, formatThousands } from "@/domain/vehicle/facts";
+
+const STATUS_LABELS = {
+  DRAFT: "Brouillon",
+  READY: "Prêt",
+  PUBLISHED: "En ligne",
+  RESERVED: "Réservé",
+  SOLD: "Vendu",
+  ARCHIVED: "Archivé",
+} as const;
 import { db } from "@/lib/db";
 import { PLANS, TRIAL_PLAN, monthRange, quotaState, type PlanId } from "@/domain/billing/plans";
 
@@ -35,6 +45,11 @@ export default async function HomePage() {
     where: { garageId: garage.id, generatedAt: { gte: start, lt: end } },
   });
   const quota = quotaState(used, plan);
+  const vehicles = await db.vehicle.findMany({
+    where: { garageId: garage.id, status: { not: "ARCHIVED" } },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-6 px-5 py-8">
@@ -78,16 +93,45 @@ export default async function HomePage() {
         </p>
       </section>
 
-      <button className="btn-accent text-xl" disabled aria-describedby="bientot">
+      <Link href="/vo/nouveau" className="btn-accent text-xl">
         ➕ Nouveau VO
-      </button>
-      <p id="bientot" className="-mt-4 text-center text-base text-ink/70">
-        Le scan de plaque arrive dans la prochaine version.
-      </p>
+      </Link>
+      {quota.exceeded && (
+        <p role="note" className="-mt-3 rounded-2xl bg-amber-200 p-3 text-center font-semibold">
+          Quota du mois atteint : vous pouvez préparer des fiches, la génération des supports reprendra le mois prochain ou
+          avec une formule supérieure.
+        </p>
+      )}
 
       <section aria-label="Mon parc">
         <h2 className="text-xl font-bold">Mon parc</h2>
-        <p className="mt-2 text-ink/70">Aucun VO pour l’instant.</p>
+        {vehicles.length === 0 ? (
+          <p className="mt-2 text-ink/70">Aucun VO pour l’instant.</p>
+        ) : (
+          <ul className="mt-3 flex flex-col gap-3">
+            {vehicles.map((v) => (
+              <li key={v.id}>
+                <Link
+                  href={`/vo/${v.id}`}
+                  className="flex min-h-16 items-center justify-between gap-3 rounded-2xl border-2 border-line bg-white px-4 py-3"
+                >
+                  <span>
+                    <span className="block text-lg font-bold">
+                      {[v.make, v.model].filter(Boolean).join(" ") || "Fiche sans nom"}
+                    </span>
+                    <span className="block text-sm text-ink/70">
+                      {[v.plate, v.mileage != null ? `${formatThousands(v.mileage)} km` : null].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <span className="text-right">
+                    {v.priceCents != null && <span className="block text-lg font-extrabold">{formatPriceEur(v.priceCents)} €</span>}
+                    <span className="block text-sm">{STATUS_LABELS[v.status]}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       {membership.role === "OWNER" && (
