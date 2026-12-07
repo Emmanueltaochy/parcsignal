@@ -1,0 +1,25 @@
+# Services locaux : PostgreSQL, Redis, stockage S3 (MinIO).
+# Le mode démo n'exige que PostgreSQL ; Redis et MinIO sont facultatifs.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: parcsignal
+      POSTGRES_PASSWORD: parcsignal
+      POSTGRES_DB: parcsignal
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+  minio:
+    image: minio/minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: parcsignal
+      MINIO_ROOT_PASSWORD: parcsignal-secret
+    ports: ["9000:9000", "9001:9001"]
+    volumes: [miniodata:/data]
+volumes:
+  pgdata:
+  miniodata:

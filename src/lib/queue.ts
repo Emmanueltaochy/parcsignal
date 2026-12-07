@@ -1,0 +1,98 @@
+import { randomUUID } from "node:crypto";
+
+/**
+ * File de tâches : BullMQ (Redis) en production, file en mémoire sinon.
+ * En mémoire, les tâches tournent dans le processus Next.js : pratique pour la démo,
+ * mais perdues au redémarrage. Ne pas utiliser en production.
+ */
+
+export const QUEUE_NAME = "parcsignal";
+
+export type JobPayloads = {
+  ping: { at: string };
+  // Ajoutés par les PR suivantes : render, publish, video…
+};
+export type JobName = keyof JobPayloads;
+export type JobHandler<N extends JobName> = (data: JobPayloads[N]) => Promise<unknown>;
+export type HandlerMap = { [N in JobName]: JobHandler<N> };
+
+export interface AddOptions {
+  delayMs?: number;
+  jobId?: string;
+  attempts?: number;
+}
+
+export interface JobQueue {
+  readonly kind: "redis" | "memory";
+  add<N extends JobName>(name: N, data: JobPayloads[N], opts?: AddOptions): Promise<string>;
+  close(): Promise<void>;
+}
+
+export class MemoryQueue implements JobQueue {
+  readonly kind = "memory" as const;
+  private timers = new Set<NodeJS.Timeout>();
+  constructor(private readonly handlers: () => Promise<HandlerMap>) {}
+
+  async add<N extends JobName>(name: N, data: JobPayloads[N], opts: AddOptions = {}): Promise<string> {
+    const id = opts.jobId ?? randomUUID();
+    const attempts = Math.max(1, opts.attempts ?? 3);
+    const run = async (attempt: number): Promise<void> => {
+      const handler = (await this.handlers())[name] as JobHandler<N>;
+      try {
+        await handler(data);
+      } catch (err) {
+        if (attempt < attempts) return run(attempt + 1);
+        console.error(`[queue:memory] ${name} ${id} en échec après ${attempts} essais`, err);
+      }
+    };
+    const timer = setTimeout(() => {
+      this.timers.delete(timer);
+      void run(1);
+    }, opts.delayMs ?? 0);
+    this.timers.add(timer);
+    return id;
+  }
+
+  async close(): Promise<void> {
+    for (const t of this.timers) clearTimeout(t);
+    this.timers.clear();
+  }
+}
+
+export class RedisQueue implements JobQueue {
+  readonly kind = "redis" as const;
+  private queuePromise: Promise<import("bullmq").Queue>;
+  constructor(redisUrl: string) {
+    this.queuePromise = import("bullmq").then(
+      ({ Queue }) => new Queue(QUEUE_NAME, { connection: { url: redisUrl } }),
+    );
+  }
+
+  async add<N extends JobName>(name: N, data: JobPayloads[N], opts: AddOptions = {}): Promise<string> {
+    const q = await this.queuePromise;
+    const job = await q.add(name, data, {
+      delay: opts.delayMs,
+      jobId: opts.jobId,
+      attempts: opts.attempts ?? 3,
+      backoff: { type: "exponential", delay: 10_000 },
+      removeOnComplete: 1000,
+      removeOnFail: 5000,
+    });
+    return job.id ?? opts.jobId ?? "";
+  }
+
+  async close(): Promise<void> {
+    await (await this.queuePromise).close();
+  }
+}
+
+let instance: JobQueue | undefined;
+
+export async function getQueue(): Promise<JobQueue> {
+  if (instance) return instance;
+  const { env } = await import("./env");
+  instance = env.REDIS_URL
+    ? new RedisQueue(env.REDIS_URL)
+    : new MemoryQueue(async () => (await import("@/worker/handlers")).handlers);
+  return instance;
+}

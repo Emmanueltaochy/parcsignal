@@ -1,0 +1,415 @@
+// ParcSignal — modèle de données
+// Conventions : identifiants cuid, horodatages en UTC, montants en centimes (prix VO) ou micro-unités (coûts).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Auth.js ─────────────
+
+model User {
+  id            String       @id @default(cuid())
+  email         String       @unique
+  emailVerified DateTime?
+  name          String?
+  image         String?
+  isSuperAdmin  Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  accounts      Account[]
+  sessions      Session[]
+  memberships   Membership[]
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([provider, providerAccountId])
+}
+
+model Session {
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// ───────────── Garages ─────────────
+
+enum Role {
+  OWNER
+  SELLER
+}
+
+model Garage {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  name             String
+  legalName        String?
+  siret            String?
+  city             String
+  postalAddress    String?
+  accessDirections String?
+  wazeQuery        String?
+  phone            String?
+  slogan           String?
+  openingHours     String[] // une ligne par période, telle qu'affichée
+  openingHoursShort String?
+  timezone         String   @default("Indian/Reunion")
+  country          String   @default("RE")
+  /// Réglages par garage : canaux, vues, vue bannière, carrousel max, exports, options. Voir src/domain/garage/settings.ts
+  settings         Json
+  createdAt        DateTime @default(now())
+
+  brand              Brand?
+  textTemplate       TextTemplate?
+  rules              GarageRule[]
+  memberships        Membership[]
+  vehicles           Vehicle[]
+  channelConnections ChannelConnection[]
+  subscription       Subscription?
+  costEvents         CostEvent[]
+  auditLogs          AuditLog[]
+}
+
+model Membership {
+  id        String   @id @default(cuid())
+  userId    String
+  garageId  String
+  role      Role
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  garage    Garage   @relation(fields: [garageId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, garageId])
+}
+
+model Brand {
+  id                String  @id @default(cuid())
+  garageId          String  @unique
+  garage            Garage  @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  /// identifiant du gabarit de rendu (code versionné) : "nad-autos" | "pop-car" | "generic"
+  templateSlug      String
+  logoKey           String?
+  bannerBackdropKey String? // décor fixe de la bannière
+  colors            Json    // { primary, secondary, accent, text, … }
+  fonts             Json    // { display, body }
+  fixedMentions     String[]
+}
+
+model TextTemplate {
+  id        String   @id @default(cuid())
+  garageId  String   @unique
+  garage    Garage   @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  body      String
+  version   Int      @default(1)
+  updatedAt DateTime @updatedAt
+}
+
+enum RuleKind {
+  FORBIDDEN_PHRASE
+  REQUIRED_PHRASE
+  SAME_TEXT_ALL_CHANNELS
+  STRIKE_PRICE_FORMAT
+}
+
+model GarageRule {
+  id       String   @id @default(cuid())
+  garageId String
+  garage   Garage   @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  kind     RuleKind
+  config   Json
+  enabled  Boolean  @default(true)
+}
+
+// ───────────── Véhicules ─────────────
+
+enum Energy {
+  ESSENCE
+  DIESEL
+  HYBRIDE
+  HYBRIDE_RECHARGEABLE
+  ELECTRIQUE
+  GPL
+  AUTRE
+}
+
+enum Gearbox {
+  MANUAL
+  AUTOMATIC
+}
+
+enum VehicleStatus {
+  DRAFT
+  READY
+  PUBLISHED
+  RESERVED
+  SOLD
+  ARCHIVED
+}
+
+model Vehicle {
+  id                String        @id @default(cuid())
+  garageId          String
+  garage            Garage        @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  createdById       String?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  /// Première génération des supports : c'est elle qui compte dans le quota mensuel.
+  generatedAt       DateTime?
+  validatedAt       DateTime?
+  validatedById     String?
+  status            VehicleStatus @default(DRAFT)
+
+  plate             String?
+  vin               String?
+  stockRef          String? // n° de fiche du garage (ex. VO004590)
+  make              String
+  model             String
+  engine            String? // motorisation : « TCe 90 »
+  trim              String? // finition : « Équilibre »
+  year              Int?
+  firstRegistration DateTime?
+  energy            Energy?
+  fiscalPower       Int?
+  powerHp           Int?
+  gearbox           Gearbox?
+  gears             Int?
+  seats             Int?
+  color             String?
+  mileage           Int?
+  priceCents        Int?
+  strikePriceCents  Int?
+  options           String[]
+  optionsFreeText   String?
+
+  plateLookupId     String?
+  plateLookup       PlateLookup?  @relation(fields: [plateLookupId], references: [id])
+
+  photos            Photo[]
+  assets            Asset[]
+  listingText       ListingText?
+  publications      Publication[]
+  costEvents        CostEvent[]
+
+  @@index([garageId, generatedAt])
+  @@index([garageId, status])
+}
+
+enum PhotoSource {
+  CAMERA
+  GALLERY
+}
+
+model Photo {
+  id           String      @id @default(cuid())
+  vehicleId    String
+  vehicle      Vehicle     @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  /// identifiant de vue défini par le garage (ex. "front-left"), null si photo libre
+  view         String?
+  position     Int
+  storageKey   String
+  width        Int
+  height       Int
+  dhash        String
+  source       PhotoSource
+  aiView       String?
+  aiConfidence Float?
+  aiWarning    String?
+  createdAt    DateTime    @default(now())
+
+  @@index([vehicleId, position])
+}
+
+model ListingText {
+  id             String   @id @default(cuid())
+  vehicleId      String   @unique
+  vehicle        Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  body           String
+  generatedBody  String
+  aiFields       Json     // champs produits par l'IA (accroche…)
+  editedByUser   Boolean  @default(false)
+  ruleViolations Json     @default("[]")
+  marketTitle    String?  // titre Leboncoin / Marketplace
+  marketBody     String?
+  updatedAt      DateTime @updatedAt
+}
+
+enum AssetKind {
+  BANNER
+  STORY
+  POSTER_PDF
+  VIDEO
+  CAROUSEL_ITEM
+  CUTOUT
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  DONE
+  FAILED
+}
+
+model Asset {
+  id         String    @id @default(cuid())
+  vehicleId  String
+  vehicle    Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  kind       AssetKind
+  variant    String    @default("default") // ex. "4x5", "1x1", "landscape"
+  storageKey String?
+  inputHash  String    // re-rendu seulement si les données d'entrée changent
+  status     JobStatus @default(PENDING)
+  error      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@unique([vehicleId, kind, variant])
+}
+
+model PlateLookup {
+  id              String    @id @default(cuid())
+  plateNormalized String    @unique
+  provider        String
+  payload         Json
+  fetchedAt       DateTime  @default(now())
+  expiresAt       DateTime
+  vehicles        Vehicle[]
+}
+
+// ───────────── Publication ─────────────
+
+enum ChannelKind {
+  META
+}
+
+model ChannelConnection {
+  id             String      @id @default(cuid())
+  garageId       String
+  garage         Garage      @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  kind           ChannelKind
+  fbPageId       String?
+  igUserId       String?
+  accessTokenEnc String // AES-256-GCM, clé APP_ENCRYPTION_KEY
+  scopes         String[]
+  expiresAt      DateTime?
+  status         String      @default("active")
+  createdAt      DateTime    @default(now())
+
+  @@unique([garageId, kind])
+}
+
+enum PublicationChannel {
+  INSTAGRAM_FEED
+  INSTAGRAM_STORY
+  FACEBOOK_FEED
+  FACEBOOK_STORY
+}
+
+enum PublicationStatus {
+  SCHEDULED
+  RUNNING
+  PUBLISHED
+  FAILED
+  CANCELLED
+}
+
+model Publication {
+  id          String             @id @default(cuid())
+  vehicleId   String
+  vehicle     Vehicle            @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  channel     PublicationChannel
+  scheduledAt DateTime
+  status      PublicationStatus  @default(SCHEDULED)
+  externalId  String?
+  permalink   String?
+  attempts    Int                @default(0)
+  lastError   String?
+  jobId       String?
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+
+  @@index([status, scheduledAt])
+}
+
+// ───────────── Abonnement et coûts ─────────────
+
+enum Plan {
+  DECOUVERTE
+  PRO
+  PARC
+}
+
+model Subscription {
+  id                   String    @id @default(cuid())
+  garageId             String    @unique
+  garage               Garage    @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  plan                 Plan
+  status               String // statut Stripe : trialing, active, past_due, canceled, paused
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  trialEndsAt          DateTime?
+  currentPeriodEnd     DateTime?
+  updatedAt            DateTime  @updatedAt
+}
+
+enum CostKind {
+  PLATE
+  AI_TEXT
+  AI_VISION
+  BG_REMOVAL
+  VIDEO_CPU
+}
+
+model CostEvent {
+  id           String   @id @default(cuid())
+  garageId     String
+  garage       Garage   @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  vehicleId    String?
+  vehicle      Vehicle? @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  kind         CostKind
+  provider     String
+  units        Int      @default(1)
+  amountMicros BigInt // 1 € = 1 000 000
+  currency     String   @default("EUR")
+  createdAt    DateTime @default(now())
+
+  @@index([garageId, createdAt])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  garageId  String
+  garage    Garage   @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  userId    String?
+  action    String
+  entity    String
+  entityId  String
+  data      Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  @@index([garageId, createdAt])
+}

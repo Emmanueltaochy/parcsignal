@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: parcsignal
+          POSTGRES_PASSWORD: parcsignal
+          POSTGRES_DB: parcsignal
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U parcsignal" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://parcsignal:parcsignal@localhost:5432/parcsignal
+      AUTH_SECRET: ci-only-secret-not-used-anywhere-else
+      AUTH_URL: http://localhost:3000
+      SERVER_LOG: ${{ github.workspace }}/server.log
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npx prisma migrate deploy
+      - run: npm run db:seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Parcours mobile (Playwright)
+        run: |
+          npm start > server.log 2>&1 &
+          npx wait-on http://localhost:3000/api/sante --timeout 60000
+          npm run test:e2e
