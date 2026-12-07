@@ -42,14 +42,14 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
       </p>
       <ul className="flex flex-col gap-2">
         {members.map((m) => (
-          <li key={m.id} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-line bg-white px-4">
-            <span>
-              <span className="block font-semibold">{m.user.email}</span>
+          <li key={m.id} className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border-2 border-line bg-white px-4 py-2">
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold break-all">{m.user.email}</span>
               <span className="text-sm text-moss">{m.role === "OWNER" ? "Responsable" : "Vendeur"}</span>
             </span>
             {m.role !== "OWNER" && m.userId !== userId && (
               <form action={removeAction.bind(null, m.id)}>
-                <button className="btn btn-ghost" aria-label={`Retirer ${m.user.email}`}>
+                <button className="btn btn-ghost shrink-0" aria-label={`Retirer ${m.user.email}`}>
                   Retirer
                 </button>
               </form>
