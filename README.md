@@ -43,7 +43,8 @@ Le bandeau vert en haut liste les services simulés. Chaque service passe en ré
 | Stockage | disque local `./.data/storage`, servi par des liens signés | S3 (Scaleway Paris), liens pré-signés |
 | File de tâches | en mémoire, dans l'application | Redis + `npm run worker` |
 | E-mail | lien écrit dans la console | SMTP (Brevo) |
-| Meta, Stripe | publication et paiement simulés | API réelles (Phase 2) |
+| Meta | publication simulée (connexion factice) | Graph API Instagram + Facebook, voir [`docs/meta-app-review.md`](docs/meta-app-review.md) |
+| Stripe | paiement simulé (la formule choisie s'active tout de suite) | Checkout, portail client, webhook `/api/stripe/webhook`, TVA par territoire |
 
 ## Commandes
 
@@ -59,7 +60,8 @@ Le bandeau vert en haut liste les services simulés. Chaque service passe en ré
 
 ## Production
 
-`AUTH_SECRET` est obligatoire hors développement (`openssl rand -base64 32`). Les données (base, photos, rendus) restent dans l'UE : Scaleway, région Paris.
+`AUTH_SECRET` est obligatoire hors développement (`openssl rand -base64 32`), ainsi que `APP_ENCRYPTION_KEY` dès que Meta est configuré.
+Chromium (rendus) et ffmpeg (vidéo) doivent être présents sur la machine du worker. Le tableau des coûts `/admin` est réservé aux e-mails de `SUPERADMIN_EMAILS`. Les données (base, photos, rendus) restent dans l'UE : Scaleway, région Paris.
 
 ## Arborescence
 

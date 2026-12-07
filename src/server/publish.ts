@@ -8,6 +8,8 @@ import { parseGarageSettings } from "@/domain/garage/settings";
 import { planPublications, retryDelayMs } from "@/domain/publish/plan";
 import { MetaError, metaPublisher, type Published, type Target } from "./meta/graph";
 import { storage } from "./storage";
+import { garageAccess } from "./billing";
+import { can } from "@/domain/billing/access";
 
 const key = () => encryptionKey(env);
 export const sealToken = (token: string) => encrypt(token, key());
@@ -22,12 +24,15 @@ export async function saveMetaConnection(garageId: string, c: { fbPageId: string
   await db.channelConnection.upsert({ where: { garageId_kind: { garageId, kind: "META" } }, create: { garageId, kind: "META", ...data }, update: data });
 }
 
-export type ScheduleResult = { ok: true; count: number } | { error: "pas-valide" | "pas-connecte" | "aucun-canal" | "instagram-absent" | "date" };
+export type ScheduleResult =
+  | { ok: true; count: number }
+  | { error: "pas-valide" | "pas-connecte" | "aucun-canal" | "instagram-absent" | "date" | "formule" };
 
 /** Programme (ou publie tout de suite) le VO validé sur les réseaux activés par le garage. */
 export async function schedulePublications(vehicleId: string, at: Date, now = new Date()): Promise<ScheduleResult> {
   const vehicle = await db.vehicle.findUniqueOrThrow({ where: { id: vehicleId }, include: { garage: true } });
   if (!vehicle.validatedAt) return { error: "pas-valide" };
+  if (!can.publish(await garageAccess(vehicle.garageId))) return { error: "formule" };
   if (at.getTime() < now.getTime() - 60_000) return { error: "date" };
   const settings = parseGarageSettings(vehicle.garage.settings);
   const plan = planPublications(settings, at);

@@ -3,6 +3,8 @@ import { db } from "@/lib/db";
 import { services } from "@/lib/env";
 import { requireVehicle } from "@/server/vehicle";
 import { metaConnection } from "@/server/publish";
+import { garageAccess } from "@/server/billing";
+import { can } from "@/domain/billing/access";
 import { parseGarageSettings } from "@/domain/garage/settings";
 import { CHANNEL_LABELS, formatReunion } from "@/domain/publish/plan";
 import { AutoRefresh } from "../studio/AutoRefresh";
@@ -16,6 +18,7 @@ const ERRORS: Record<string, string> = {
   "aucun-canal": "Aucun réseau activé pour ce garage : utilisez les téléchargements.",
   "instagram-absent": "Aucun compte Instagram professionnel n’est relié à la page Facebook.",
   date: "Date invalide ou passée.",
+  formule: "La publication automatique est incluse à partir de la formule Pro.",
 };
 const STATUS: Record<string, string> = {
   SCHEDULED: "Programmée",
@@ -42,6 +45,7 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
   const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId } });
   const settings = parseGarageSettings(garage.settings);
   const conn = await metaConnection(garage.id);
+  const allowed = can.publish(await garageAccess(garage.id));
   const pubs = await db.publication.findMany({ where: { vehicleId: vehicle.id, status: { not: "CANCELLED" } }, orderBy: [{ createdAt: "desc" }, { scheduledAt: "asc" }], take: 12 });
   const { active, minDate } = timing(pubs);
   const networks = [settings.channels.instagram && "Instagram", settings.channels.facebook && "Facebook"].filter(Boolean).join(" et ");
@@ -69,6 +73,19 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
       {!vehicle.validatedAt ? (
         <p className="rounded-2xl border-2 border-line bg-white p-4">
           Rien ne part sans votre validation : vérifiez les supports puis appuyez sur « Tout est bon ✓ ».
+        </p>
+      ) : !allowed ? (
+        <p className="rounded-2xl border-2 border-line bg-white p-4">
+          La publication automatique sur Instagram et Facebook est incluse à partir de la formule Pro. En attendant, utilisez les{" "}
+          <Link href={`/vo/${vehicle.id}/telechargements`} className="font-semibold underline">
+            téléchargements
+          </Link>
+          .{" "}
+          {membership.role === "OWNER" && (
+            <Link href="/abonnement" className="font-semibold underline">
+              Changer de formule
+            </Link>
+          )}
         </p>
       ) : !networks ? (
         <p>Ce garage ne publie sur aucun réseau. Utilisez les téléchargements et les kits.</p>

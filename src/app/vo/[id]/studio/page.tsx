@@ -19,6 +19,7 @@ const ERRORS: Record<string, string> = {
   "no-photo": "Il faut au moins la photo de la vue bannière (avant droit ou avant gauche).",
   quota: "Quota du mois atteint : changez de formule pour créer les supports de ce VO.",
   "pas-pret": "Les supports ne sont pas encore tous prêts.",
+  abonnement: "Votre essai ou votre abonnement est terminé : choisissez une formule pour créer de nouveaux supports.",
   regles: "Le texte enfreint une règle du garage : corrigez-le avant de valider.",
 };
 
@@ -60,7 +61,7 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
       {erreur && ERRORS[erreur] && (
         <p role="alert" className="rounded-2xl bg-alert p-4 font-semibold text-white">
           {ERRORS[erreur]}
-          {erreur === "quota" && (
+          {(erreur === "quota" || erreur === "abonnement") && (
             <>
               {" "}
               <Link href="/abonnement" className="underline">

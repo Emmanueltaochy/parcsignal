@@ -2,7 +2,8 @@ import "server-only";
 import { createHash } from "node:crypto";
 import sharp from "sharp";
 import type { AssetKind, Prisma } from "@/generated/prisma/client";
-import { PLANS, TRIAL_PLAN, monthRange, quotaState, type PlanId } from "@/domain/billing/plans";
+import { PLANS } from "@/domain/billing/plans";
+import { garageAccess, monthUsage } from "./billing";
 import { parseGarageSettings, type GarageSettings } from "@/domain/garage/settings";
 import { pickView, visualLabels } from "@/domain/render/labels";
 import { buildListing, checkEditedListing } from "@/domain/text/listing";
@@ -44,11 +45,6 @@ async function loadContext(vehicleId: string) {
 }
 type Ctx = Awaited<ReturnType<typeof loadContext>>;
 
-export function garagePlan(sub: { plan: string; status: string; trialEndsAt: Date | null } | null): PlanId {
-  if (!sub) return TRIAL_PLAN;
-  return sub.plan as PlanId;
-}
-
 /** Supports à produire pour ce VO, selon le gabarit et les canaux du garage. */
 export function plannedAssets(templateSlug: string, settings: GarageSettings, photoIds: string[]): { kind: AssetKind; variant: string }[] {
   const banners = templateSlug === "pop-car" ? ["landscape"] : ["4x5", "1x1"];
@@ -61,7 +57,11 @@ export function plannedAssets(templateSlug: string, settings: GarageSettings, ph
   ];
 }
 
-export type GenerationRefusal = { error: "missing"; fields: string[] } | { error: "no-photo" } | { error: "quota"; limit: number };
+export type GenerationRefusal =
+  | { error: "missing"; fields: string[] }
+  | { error: "no-photo" }
+  | { error: "quota"; limit: number }
+  | { error: "abonnement" };
 
 /**
  * Lance la génération (bouton « Créer les supports »). Le VO compte dans le quota du mois
@@ -74,11 +74,10 @@ export async function requestGeneration(vehicleId: string): Promise<{ ok: true }
   if (missing.length) return { error: "missing", fields: missing };
   if (!pickView(vehicle.photos, settings.bannerViews)) return { error: "no-photo" };
 
+  const access = await garageAccess(garage.id);
+  if (!access.ok) return { error: "abonnement" };
   if (!vehicle.generatedAt) {
-    const plan = garagePlan(garage.subscription);
-    const { start, end } = monthRange(new Date(), garage.timezone);
-    const used = await db.vehicle.count({ where: { garageId: garage.id, generatedAt: { gte: start, lt: end } } });
-    if (quotaState(used, plan).exceeded) return { error: "quota", limit: PLANS[plan].monthlyVehicles };
+    if ((await monthUsage(garage, access.plan)).exceeded) return { error: "quota", limit: PLANS[access.plan].monthlyVehicles };
     await db.vehicle.update({ where: { id: vehicle.id }, data: { generatedAt: new Date() } });
   }
 

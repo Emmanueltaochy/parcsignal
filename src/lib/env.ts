@@ -31,6 +31,13 @@ const schema = z.object({
   META_GRAPH_VERSION: z.string().default("v24.0"),
   STRIPE_SECRET_KEY: optional,
   STRIPE_WEBHOOK_SECRET: optional,
+  STRIPE_PRICE_DECOUVERTE: optional,
+  STRIPE_PRICE_PRO: optional,
+  STRIPE_PRICE_PARC: optional,
+  /** Taux de TVA Stripe par territoire : « RE=txr_…,FR=txr_… » */
+  STRIPE_TAX_RATES: optional,
+  /** E-mails des administrateurs ParcSignal (tableau des coûts), séparés par des virgules. */
+  SUPERADMIN_EMAILS: optional,
 });
 
 export type Env = z.infer<typeof schema>;
