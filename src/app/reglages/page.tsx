@@ -39,6 +39,14 @@ export default async function ReglagesPage() {
         </Link>
         <h1 className="mt-2 text-3xl font-extrabold">Réglages · {garage.name}</h1>
       </header>
+      <nav className="grid grid-cols-2 gap-3">
+        <Link href="/reglages/meta" className="btn btn-ghost">
+          Facebook et Instagram
+        </Link>
+        <Link href="/abonnement" className="btn btn-ghost">
+          Abonnement
+        </Link>
+      </nav>
       <SettingsForm
         initial={{
           name: garage.name,

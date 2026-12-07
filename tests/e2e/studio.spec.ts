@@ -58,5 +58,28 @@ test.describe("supports, vérification, kits", () => {
     await expect(page.getByRole("heading", { name: "Kit Leboncoin" })).toBeVisible();
     await expect(page.getByText(/RENAULT CLIO/i).first()).toBeVisible();
     await expect(page.getByRole("button", { name: "Copier la description" })).toBeVisible();
+
+    // Publication (Meta simulé en démo) : il faut d'abord connecter Facebook.
+    await page.goto(page.url().replace(/\/kits.*$/, "/publier"));
+    await expect(page.getByText("Facebook n’est pas encore connecté.")).toBeVisible();
+    const publishUrl = page.url();
+    await page.getByRole("link", { name: "Connecter Facebook" }).click();
+    await expect(page.getByRole("heading", { name: "Facebook et Instagram" })).toBeVisible();
+    await page.getByRole("link", { name: "Connecter Facebook" }).click();
+    await expect(page.getByText("✓ Facebook est connecté.")).toBeVisible();
+    await page.goto(publishUrl);
+    await page.getByRole("button", { name: "Publier" }).click();
+    await expect(page.getByText("✓ C’est parti.")).toBeVisible();
+    const suivi = page.getByRole("list").last();
+    await expect(suivi.getByText("✓ Publiée")).toHaveCount(2, { timeout: 15_000 });
+    await expect(suivi.getByText("Programmée")).toHaveCount(2); // stories, 3 min après
+
+    // Programmer plus tard remplace la programmation en cours.
+    await page.getByLabel("Programmer (heure de La Réunion)").check();
+    await page.getByLabel("Date et heure").fill("2099-01-15T18:30");
+    await page.getByRole("button", { name: "Publier" }).click();
+    await expect(suivi.getByText("Programmée")).toHaveCount(4);
+    await page.getByRole("button", { name: "Annuler" }).first().click();
+    await expect(suivi.getByText("Programmée")).toHaveCount(3);
   });
 });

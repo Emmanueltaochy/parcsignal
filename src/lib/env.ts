@@ -28,6 +28,7 @@ const schema = z.object({
   ANTHROPIC_API_KEY: optional,
   META_APP_ID: optional,
   META_APP_SECRET: optional,
+  META_GRAPH_VERSION: z.string().default("v24.0"),
   STRIPE_SECRET_KEY: optional,
   STRIPE_WEBHOOK_SECRET: optional,
 });

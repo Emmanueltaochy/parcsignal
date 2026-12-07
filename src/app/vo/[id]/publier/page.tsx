@@ -1,0 +1,137 @@
+import Link from "next/link";
+import { db } from "@/lib/db";
+import { services } from "@/lib/env";
+import { requireVehicle } from "@/server/vehicle";
+import { metaConnection } from "@/server/publish";
+import { parseGarageSettings } from "@/domain/garage/settings";
+import { CHANNEL_LABELS, formatReunion } from "@/domain/publish/plan";
+import { AutoRefresh } from "../studio/AutoRefresh";
+import { cancelAction, publishAction, retryAction } from "./actions";
+
+export const metadata = { title: "Publier · ParcSignal" };
+
+const ERRORS: Record<string, string> = {
+  "pas-valide": "Validez d’abord les supports (« Tout est bon ✓ »).",
+  "pas-connecte": "Facebook n’est pas connecté.",
+  "aucun-canal": "Aucun réseau activé pour ce garage : utilisez les téléchargements.",
+  "instagram-absent": "Aucun compte Instagram professionnel n’est relié à la page Facebook.",
+  date: "Date invalide ou passée.",
+};
+const STATUS: Record<string, string> = {
+  SCHEDULED: "Programmée",
+  RUNNING: "En cours…",
+  PUBLISHED: "✓ Publiée",
+  FAILED: "Échec",
+  CANCELLED: "Annulée",
+};
+
+/** Heure serveur (page dynamique, rendue à chaque requête). */
+function timing(pubs: { status: string; scheduledAt: Date }[]) {
+  const now = Date.now();
+  return {
+    active: pubs.some((p) => p.status === "RUNNING" || (p.status === "SCHEDULED" && p.scheduledAt.getTime() < now + 5 * 60_000)),
+    // Valeur min. du champ, en heure de La Réunion (UTC+4).
+    minDate: new Date(now + 4 * 3600_000).toISOString().slice(0, 16),
+  };
+}
+
+export default async function PublishPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erreur?: string }> }) {
+  const { id } = await params;
+  const { ok, erreur } = await searchParams;
+  const { vehicle, membership } = await requireVehicle(id);
+  const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId } });
+  const settings = parseGarageSettings(garage.settings);
+  const conn = await metaConnection(garage.id);
+  const pubs = await db.publication.findMany({ where: { vehicleId: vehicle.id, status: { not: "CANCELLED" } }, orderBy: [{ createdAt: "desc" }, { scheduledAt: "asc" }], take: 12 });
+  const { active, minDate } = timing(pubs);
+  const networks = [settings.channels.instagram && "Instagram", settings.channels.facebook && "Facebook"].filter(Boolean).join(" et ");
+
+  return (
+    <main className="mx-auto flex max-w-2xl flex-col gap-5 px-5 py-6">
+      <AutoRefresh active={active} />
+      <Link href={`/vo/${vehicle.id}/studio`} className="inline-flex min-h-12 items-center font-semibold underline">
+        ← Vérification
+      </Link>
+      <h1 className="text-3xl font-extrabold">Publier</h1>
+      {services.meta !== "live" && <p className="rounded-2xl bg-mist p-4">Mode démo : la publication est simulée, rien ne part sur les réseaux.</p>}
+      {erreur && ERRORS[erreur] && (
+        <p role="alert" className="rounded-2xl bg-alert p-4 font-semibold text-white">
+          {ERRORS[erreur]}{" "}
+          {(erreur === "pas-connecte" || erreur === "instagram-absent") && membership.role === "OWNER" && (
+            <Link href="/reglages/meta" className="underline">
+              Connecter Facebook
+            </Link>
+          )}
+        </p>
+      )}
+      {ok && <p role="status" className="rounded-2xl bg-lime p-4 font-semibold">✓ C’est parti. Suivez l’état ci-dessous.</p>}
+
+      {!vehicle.validatedAt ? (
+        <p className="rounded-2xl border-2 border-line bg-white p-4">
+          Rien ne part sans votre validation : vérifiez les supports puis appuyez sur « Tout est bon ✓ ».
+        </p>
+      ) : !networks ? (
+        <p>Ce garage ne publie sur aucun réseau. Utilisez les téléchargements et les kits.</p>
+      ) : !conn || conn.status !== "active" ? (
+        <p className="rounded-2xl border-2 border-line bg-white p-4">
+          {conn ? "La connexion Facebook a expiré." : "Facebook n’est pas encore connecté."}{" "}
+          {membership.role === "OWNER" ? (
+            <Link href="/reglages/meta" className="font-semibold underline">
+              Connecter Facebook
+            </Link>
+          ) : (
+            "Demandez au responsable du garage de le connecter."
+          )}
+        </p>
+      ) : (
+        <form action={publishAction.bind(null, vehicle.id)} className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-white p-4">
+          <p className="font-semibold">Sur {networks} : carrousel, puis story {settings.storyDelayMinutes} min après.</p>
+          <label className="flex min-h-12 items-center gap-3">
+            <input type="radio" name="quand" value="maintenant" defaultChecked className="h-6 w-6" /> Maintenant
+          </label>
+          <label className="flex min-h-12 items-center gap-3">
+            <input type="radio" name="quand" value="programmer" className="h-6 w-6" /> Programmer (heure de La Réunion)
+          </label>
+          <label htmlFor="pub-date" className="sr-only">
+            Date et heure
+          </label>
+          <input id="pub-date" type="datetime-local" name="date" min={minDate} className="min-h-12 rounded-xl border-2 border-ink px-3" />
+          <button className="btn btn-primary text-lg">Publier</button>
+        </form>
+      )}
+
+      {pubs.length > 0 && (
+        <section aria-label="Publications" className="flex flex-col gap-2">
+          <h2 className="text-xl font-bold">Suivi</h2>
+          <ul className="flex flex-col gap-2">
+            {pubs.map((p) => (
+              <li key={p.id} className="flex flex-col gap-1 rounded-2xl border-2 border-line bg-white p-3">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="font-semibold">{CHANNEL_LABELS[p.channel]}</span>
+                  <span className={p.status === "FAILED" ? "font-bold text-alert" : "font-semibold"}>{STATUS[p.status]}</span>
+                </div>
+                <span className="text-sm text-moss">{formatReunion(p.scheduledAt)}</span>
+                {p.lastError && p.status !== "PUBLISHED" && <span className="text-sm">{p.lastError}</span>}
+                {p.permalink && (
+                  <a href={p.permalink} target="_blank" rel="noopener" className="underline">
+                    Voir la publication
+                  </a>
+                )}
+                {p.status === "FAILED" && (
+                  <form action={retryAction.bind(null, vehicle.id, p.id)}>
+                    <button className="btn btn-ghost w-full">Réessayer</button>
+                  </form>
+                )}
+                {p.status === "SCHEDULED" && (
+                  <form action={cancelAction.bind(null, vehicle.id, p.id)}>
+                    <button className="btn btn-ghost w-full">Annuler</button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  );
+}

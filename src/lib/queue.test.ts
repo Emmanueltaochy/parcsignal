@@ -22,4 +22,20 @@ describe("MemoryQueue", () => {
     vi.useRealTimers();
     await q.close();
   });
+
+  it("délai de plusieurs mois : ne part pas en avance (débordement de setTimeout)", async () => {
+    vi.useFakeTimers();
+    const ping = vi.fn().mockResolvedValue(undefined);
+    const q = new MemoryQueue(async () => ({ ping }) as unknown as HandlerMap);
+    const ninetyDays = 90 * 24 * 3600_000;
+    await q.add("ping", { at: "now" }, { delayMs: ninetyDays });
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(ping).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(ninetyDays - 2_000);
+    expect(ping).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(2_000);
+    expect(ping).toHaveBeenCalledOnce();
+    vi.useRealTimers();
+    await q.close();
+  });
 });

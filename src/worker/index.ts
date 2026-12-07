@@ -24,6 +24,9 @@ async function main() {
   );
   worker.on("failed", (job, err) => console.error(`[worker] ${job?.name} ${job?.id} en échec :`, err.message));
   console.info("[worker] prêt");
+  const { recoverPublications } = await import("@/server/publish");
+  const n = await recoverPublications();
+  if (n) console.info(`[worker] ${n} publication(s) en retard relancée(s)`);
   const stop = async () => {
     await worker.close();
     process.exit(0);

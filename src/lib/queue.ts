@@ -14,6 +14,8 @@ export type JobPayloads = {
   classifyPhoto: { photoId: string };
   /** Production de tous les supports d'un VO (bannières, story, carrousel, affichette, texte). */
   generate: { vehicleId: string };
+  /** Publication programmée (Instagram / Facebook). */
+  publish: { publicationId: string };
   // Ajoutés par les PR suivantes : render, publish, video…
 };
 export type JobName = keyof JobPayloads;
@@ -32,6 +34,9 @@ export interface JobQueue {
   close(): Promise<void>;
 }
 
+/** Plus grand délai accepté par setTimeout (2^31 - 1 ms). */
+export const MAX_TIMEOUT_MS = 2_147_483_647;
+
 export class MemoryQueue implements JobQueue {
   readonly kind = "memory" as const;
   private timers = new Set<NodeJS.Timeout>();
@@ -49,11 +54,17 @@ export class MemoryQueue implements JobQueue {
         console.error(`[queue:memory] ${name} ${id} en échec après ${attempts} essais`, err);
       }
     };
-    const timer = setTimeout(() => {
-      this.timers.delete(timer);
-      void run(1);
-    }, opts.delayMs ?? 0);
-    this.timers.add(timer);
+    // setTimeout déborde au-delà de ~24,8 jours (et part alors tout de suite) : on attend par paliers.
+    const schedule = (remaining: number) => {
+      const step = Math.min(remaining, MAX_TIMEOUT_MS);
+      const timer = setTimeout(() => {
+        this.timers.delete(timer);
+        if (remaining > step) schedule(remaining - step);
+        else void run(1);
+      }, step);
+      this.timers.add(timer);
+    };
+    schedule(Math.max(0, opts.delayMs ?? 0));
     return id;
   }
 

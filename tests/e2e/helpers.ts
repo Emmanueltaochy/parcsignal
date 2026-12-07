@@ -33,6 +33,9 @@ export async function resetDemoVehicles() {
     await client.query(
       `DELETE FROM "Vehicle" WHERE "garageId" IN (SELECT id FROM "Garage" WHERE slug IN ('nad-autos', 'pop-car'))`,
     );
+    await client.query(
+      `DELETE FROM "ChannelConnection" WHERE "garageId" IN (SELECT id FROM "Garage" WHERE slug IN ('nad-autos', 'pop-car'))`,
+    );
   } finally {
     await client.end();
   }
