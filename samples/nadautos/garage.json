@@ -1,0 +1,23 @@
+{
+  "nom": "NAD AUTOS",
+  "ville": "Sainte-Clotilde (La Réunion)",
+  "slogan": "Votre prochaine voiture vous attend !",
+  "couleurs": { "rouge": "#E8101A", "noir": "#0B0C0B", "blanc": "#F9F9F9" },
+  "waze": "NAD AUTOS",
+  "acces": "Le parc se trouve sur la Route de la Rivière des Pluies / en bas de la Bretagne / face Technopole / avant la station Ola / vers le Pont de la Vierge Noire à Sainte-Clotilde.",
+  "horaires": [
+    "Ouvert du lundi au vendredi : 08h30 à 12h15 et 14h à 18h",
+    "Samedi : 08h30 à 12h15 et 14h15 à 16h30",
+    "Dimanche uniquement sur RDV : 10h à 12h"
+  ],
+  "mentions_fixes": ["✅ Véhicule révisé / CT", "💳 Financement possible en partenariat avec maison de crédit — CDI obligatoire"],
+  "regles": {
+    "expressions_interdites": ["reprise"],
+    "texte_instagram_identique_facebook": true,
+    "prix_barre_format": "💰 {prix} € au lieu de {ancien_prix} €",
+    "ne_pas_mentionner": ["garantie (même si indiquée sur la fiche)"],
+    "masquer_plaques": false,
+    "detourage": false
+  },
+  "gabarit_texte": "🚗 {MARQUE} {MODELE}\n⚙️ {version}\n📅 Année {annee}\n📍 {km} km\n⛽ {energie}\n🔁 Boîte {boite}{rapports}\n👥 {places} places\n\n💰 {prix} €\n\n{mentions_fixes}\n\n📍 Tapez sur Waze : {waze}\n{acces}\n\n🕘 {horaires}"
+}

@@ -1,22 +1,57 @@
 # ParcSignal — PLAN
 
-> Statut : **proposition, en attente de validation.** Aucun code n'est écrit avant ton feu vert.
+> Statut : **validé avec ajustements** (voir § 0). Phase 1 prête à démarrer.
 > Date : 7 décembre 2026.
 
-## 0. Ce qui manque pour démarrer
+## 0. Décisions validées (7 décembre 2026)
 
-Le dépôt est vide. Ces fichiers, cités dans le brief, ne sont pas là :
+| Sujet | Décision |
+|---|---|
+| 4 écarts au brief (Playwright seul, texte hybride, doublons par empreinte, appareil photo natif) | **Validés** |
+| Fournisseur de plaque | Test gratuit des plaques réunionnaises d'abord (GJ-320-WM, GJ-924-TJ), puis apiplaqueimmatriculation.com, pack 59 € HT/mois pour 800 requêtes. Clé : **à fournir** |
+| Quota | Une fiche compte **dès que ses supports sont générés** (pas à la création). Une fiche abandonnée avant génération ne compte pas |
+| Carrousel 4:5 | **Fond flou** par défaut (photo entière, jamais de voiture coupée) ; recadrage possible à la vérification |
+| Meta | App créée au nom de **Taochy** ; garages pilotes déclarés **testeurs** en attendant la revue |
+| Hébergement | **Scaleway Paris** |
+| Société qui facture (raison sociale, SIRET, régime TVA) | **à fournir** — ne bloque pas la Phase 1 |
+| Nom de domaine | **à fournir** — nécessaire avant la Phase 2 (e-mails, revue Meta, URL publiques des médias) |
 
-| Fichier attendu | Ce qui en dépend | Bloquant pour |
+## 0 bis. Ce que révèlent `/landing` et `/samples`
+
+### Bannière Nad Autos
+- La bannière **n'est pas un montage sur la photo 3/4 avant gauche** : c'est une **photo dédiée, prise devant l'enseigne NAD AUTOS** (pour la Clio, c'est `02-avant-droit.jpg`, recadrée et rehaussée). Le fond (enseigne, palmiers, Audi garée) est le même sur les trois bannières : le garage a un **emplacement photo** devant l'enseigne.
+  → Chaque garage aura une **« vue bannière »** paramétrable (Nad Autos : vue 2, avant droit devant l'enseigne). L'écran de prise de vue le dira : « Avant droit — garez la voiture devant l'enseigne ».
+  → Pour l'i10 et le T-Roc, cette photo n'est pas dans les échantillons : **seule la bannière Clio peut servir de test de comparaison**. Si possible, fournir la photo « devant l'enseigne » de l'i10 et du T-Roc.
+- La photo est **rehaussée** (contraste, saturation, netteté : rendu « ChatGPT »). On reproduit ce rendu par un préréglage sharp fixe par garage, sans IA générative (une IA qui redessine la voiture modifierait le produit vendu).
+- Mise en page relevée : cadre rouge `#E8101A`, bandeau noir avec **marque + modèle** (italique grasse condensée), **motorisation** dessous, **finition dans une pastille rouge** (absente si pas de finition, cas T-Roc), rond logo au centre, bandeau « TARIF : 10 900 € » en biais, 6 pictos, pied « VÉHICULE RÉVISÉ / CT / FINANCEMENT POSSIBLE ».
+  → La version doit être découpée en **motorisation** (`TCe 90`, `1.0 67 ch`) + **finition** (`Équilibre`, `Eco Initia`). Champs séparés dans la fiche, pré-découpés par l'IA, modifiables.
+- Formats d'origine : Clio **carré** (1254²), i10 et T-Roc **4:5** (1122×1402). On produit 1080×1080 et 1080×1350 ; le 4:5 est utilisé dans le carrousel.
+- Les bannières d'origine varient entre elles (« MANUELLE / BOÎTE » vs « BOÎTE MANUELLE ») : on fige **une** version, à faire valider par le garage.
+- Pas de police ni de logo source : polices Google Fonts OFL les plus proches (Barlow Condensed ExtraBold Italic, Montserrat Bold), logo recadré de la bannière en attendant une photo nette de l'enseigne. Critère retenu : **« le garage ne voit pas la différence sur son téléphone »**, mesuré par une comparaison d'images avec seuil + validation visuelle du garage.
+
+### Story Nad Autos
+Spécification Canva complète (positions au pixel) : gabarit direct, comparé aux 3 aperçus de référence. Règles de repli des vues manquantes et de réduction du titre encodées. Publiée ~3 min après le carrousel, sur Instagram **et** Facebook (répond à la question 11).
+
+### Texte
+Les trois `post-publie.txt` sont reproduits exactement par le gabarit de `garage.json` : ce sont les **tests de non-régression** du moteur de texte. Nouvelle règle à encoder : **ne jamais mentionner la garantie**, même si elle figure sur la fiche. Le nombre de rapports n'est pas sur la fiche papier : il vient de l'API SIV ou de la saisie.
+
+### Doublon
+`clio/doublon-de-03.jpg` = `03-arriere-gauche.jpg` ré-encodé : test direct du dHash. Pour le classement des vues, les tests utiliseront des copies aux noms aléatoires.
+
+### Pop Car
+- Charte **très différente** : format **paysage 3:2** (1200×801), photo fondue vers le blanc, éclat « POP Car », pictos en pilules, prix en biais, pied de page bleu avec téléphone, adresse, horaires.
+  → Les formats de bannière sont **définis par gabarit**, pas fixés à 4:5 et 1:1. Instagram accepte le 3:2 (ratio max 1,91:1), mais tout le carrousel prendra ce ratio.
+- La bannière affiche **« Reprise possible »** : la règle anti-reprise est bien **propre à Nad Autos**.
+- **Accord écrit de Pop Car** requis avant tout usage public (la landing l'utilise déjà comme exemple : à vérifier).
+
+### Landing : écarts avec le brief
+| La landing promet | Le brief prévoit | Proposition |
 |---|---|---|
-| `/landing/index.html` (v2) + `yaris-*.webp` | Vérifier que le produit tient **exactement** les promesses de la landing (formules, canaux, wording) | Validation finale du plan (§ 9) |
-| `/samples/` : bannière Nad Autos originale (1080×1350 et 1080×1080 si elle existe), photos d'exemple | Gabarit pixel-perfect + test de comparaison d'images (critère Phase 1) | PR 4 |
-| `/samples/story-spec.md` | Gabarit story | PR 5 |
-| **Polices** utilisées par la bannière actuelle (fichiers .ttf/.otf + licence), **logo vectoriel** (SVG/PDF), codes couleur | Reproduire « à l'identique » | PR 4 |
-
-Ce plan s'appuie donc sur le brief seul. Je le relirai quand la landing sera ajoutée.
-
----
+| Découverte : « **Photos studio et plaques masquées** » | options désactivées par défaut, hors Phase 1 | Livrer les deux options en **Phase 1** (Photoroom pour le détourage, masquage de plaque par détection + flou) **ou** retirer la ligne de la landing |
+| « **Vidéo IA** », Reel « avec musique et options » (Pro) | diaporama ffmpeg, **Phase 3** | Écrire « Vidéo verticale » sans « IA » ; ne pas vendre Pro comme complet avant la Phase 3 (ou afficher « bientôt ») |
+| Pro : « relancer les VO qui restent sur le parc », « publicités Meta locales » | **Phase 3** | Même remarque |
+| « Votre annonce prête en **30 secondes** » | — | Objectif mesuré : supports générés en ≤ 30 s après la dernière photo (test de performance) |
+| « Voir une démo de 60 sec » | — | Le mode démo hors-ligne sert aussi de support à cette vidéo |
 
 ## 1. Architecture
 
@@ -46,7 +81,7 @@ Ce plan s'appuie donc sur le brief seul. Je le relirai quand la landing sera ajo
 | Rendu des gabarits | **Playwright (Chromium) uniquement**, pas Satori | « À l'identique » exige du vrai CSS (ombres, `clip-path`, polices exactes, crénage). Satori ne gère qu'un sous-ensemble de CSS. Playwright sort aussi le PDF A4 de l'affichette. Une instance Chromium réutilisée par le worker : ~150–300 ms par rendu. |
 | Gabarits | Composants React rendus en HTML statique (`renderToStaticMarkup`) + CSS par garage | Un gabarit = un dossier `templates/<garage-slug>/banner.tsx` versionné dans git, testé par comparaison d'images. Les **valeurs** (couleurs, logo, adresse) viennent de la base ; la **mise en page** fidèle est du code. Pour un nouveau garage, on part d'un gabarit générique paramétrable. |
 | Doublons photo | **Hash perceptuel (dHash via sharp)**, pas l'IA | Déterministe, gratuit, instantané. L'IA (Claude vision) sert au classement des vues (« est-ce bien l'avant gauche ? »). |
-| Texte d'annonce | **Hybride** : gabarit rempli de façon déterministe ; le LLM ne produit que les champs « rédactionnels » (version nettoyée, ligne d'options, lecture de la fiche papier en option) ; puis contrôle des règles | Un gabarit verrouillé rempli par du code ne peut pas dériver. Le LLM seul risquerait d'ajouter « reprise possible ». Les règles sont vérifiées après coup dans tous les cas. **→ Question Q6.** |
+| Texte d'annonce | **Hybride** : gabarit rempli de façon déterministe ; le LLM ne produit que les champs « rédactionnels » (version nettoyée, ligne d'options, lecture de la fiche papier en option) ; puis contrôle des règles | Un gabarit verrouillé rempli par du code ne peut pas dériver. Le LLM seul risquerait d'ajouter « reprise possible ». Les règles sont vérifiées après coup dans tous les cas. **→ Validé.** |
 | Prise de vue | Écran guide (silhouette + nom de la vue) **puis appareil photo natif** (`<input type="file" accept="image/*" capture="environment">`) | `getUserMedia` dans une PWA iOS donne une résolution vidéo (souvent 1920×1080 au mieux, pas de flash, pas d'autofocus fin). L'appareil natif donne la vraie qualité photo. Variante « viseur avec silhouette en surimpression » possible en option si les pilotes la préfèrent. |
 | File de tâches | BullMQ + Redis ; **file en mémoire si `REDIS_URL` absent** (mode démo) | Rendus, vidéo, publications programmées, relances. |
 | Auth | Auth.js v5 : magic link (e-mail via Brevo, prestataire FR) + Google | |
@@ -81,10 +116,10 @@ model Membership { userId, garageId, role /* OWNER | SELLER */ }
 
 model Vehicle {           // fiche VO
   id, garageId, createdById, createdAt,
-  plate, vin?, make, model, version?, trim?, year, firstRegistration?, energy,
+  plate, vin?, make, model, version?, engine? /* « TCe 90 » */, trim? /* « Équilibre » */, year, firstRegistration?, energy,
   fiscalPower?, gearbox /* MANUAL | AUTO */, gears?, seats?, color?,
   mileage?, price?, strikePrice?, options String[], optionsFreeText?,
-  status /* DRAFT | READY | PUBLISHED | RESERVED | SOLD | ARCHIVED */,
+  generatedAt?, status /* DRAFT | READY | PUBLISHED | RESERVED | SOLD | ARCHIVED */,
   plateLookupId?, validatedAt?, validatedById?
   photos, assets, listingText, publications
 }
@@ -118,7 +153,7 @@ model CostEvent { garageId, vehicleId?, kind /* PLATE | AI_TEXT | AI_VISION | BG
 model AuditLog { garageId, userId, action, entity, entityId, data (Json), createdAt }
 ```
 
-**Quota** : `count(Vehicle where garageId and createdAt in [début du mois, fin du mois[ )`, mois calendaire au fuseau du garage. Pas de compteur séparé à désynchroniser. → **Q3** (une fiche supprimée compte-t-elle ?).
+**Quota** : `count(Vehicle where garageId and generatedAt in [début du mois, fin du mois[ )`, mois calendaire au fuseau du garage (`generatedAt` = première génération des supports). Pas de compteur séparé à désynchroniser.
 
 ---
 
@@ -151,7 +186,8 @@ Règles Nad Autos encodées comme données :
 [
   { "kind": "FORBIDDEN_PHRASE", "config": { "patterns": ["\\breprises?\\b", "\\brepris\\b"], "normalize": "accents+case" } },
   { "kind": "SAME_TEXT_ALL_CHANNELS", "config": { "channels": ["INSTAGRAM_FEED", "FACEBOOK_FEED"] } },
-  { "kind": "STRIKE_PRICE_FORMAT", "config": { "format": "💰 {prix} € au lieu de {prixBarre} €" } }
+  { "kind": "STRIKE_PRICE_FORMAT", "config": { "format": "💰 {prix} € au lieu de {prixBarre} €" } },
+  { "kind": "FORBIDDEN_PHRASE", "config": { "patterns": ["\\bgaranti(e|es)?\\b"], "except": ["Kilométrage garanti"], "label": "Ne pas mentionner la garantie" } }
 ]
 ```
 
@@ -187,7 +223,7 @@ Accessibilité / soleil : contraste AAA sur les actions, cibles ≥ 56 px, polic
 
 - **API** : Instagram Graph API (Content Publishing) pour carrousel (≤ 10 médias) et story (`media_type=STORIES`) ; Pages API pour la publication multi-photos (photos non publiées puis `/{page-id}/feed` avec `attached_media`) et `/{page-id}/photo_stories` pour la story Page.
 - **Les médias doivent être en URL publique** : on servira des URL S3 pré-signées (durée ~1 h). Instagram exige du **JPEG** → les PNG de bannière seront convertis.
-- ⚠️ **Format du carrousel Instagram** : toutes les images d'un carrousel sont recadrées au ratio de la **première**. Bannière 4:5 en tête → les photos (souvent 4:3 paysage) seront rognées en 4:5 si on ne fait rien. Proposition : générer pour chaque photo une **version 4:5 cadrée** (recadrage centré, ajustable sur l'écran de vérification) ou un fond flou. **→ Q8.**
+- ⚠️ **Format du carrousel Instagram** : toutes les images d'un carrousel sont recadrées au ratio de la **première**. Bannière 4:5 en tête → les photos (souvent 4:3 paysage) seront rognées en 4:5 si on ne fait rien. Proposition : générer pour chaque photo une **version 4:5 cadrée** (recadrage centré, ajustable sur l'écran de vérification) ou un fond flou. **→ Décidé : fond flou.**
 - **Limite** de publications par compte IG sur 24 h (à vérifier, de l'ordre de 50) : largement suffisant.
 - **Connexion** : Facebook Login for Business, jeton de Page longue durée, stocké chiffré.
 - **Permissions à demander** (Phase 2) : `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `instagram_basic`, `instagram_content_publish`, `business_management` (si nécessaire pour lister les actifs du Business Manager). Phase 3 : `ads_management`, `ads_read`.
@@ -202,7 +238,7 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 ## 7. Abonnements, TVA, quotas
 
 - Stripe Billing : 3 prix mensuels, essai 14 jours **sans moyen de paiement** (`trial_settings.end_behavior.missing_payment_method = "pause"` ou `cancel`), portail client, factures.
-- **TVA** : La Réunion est hors du territoire TVA de l'UE ; le taux est de 8,5 %. Stripe Tax ne traite pas forcément les DOM correctement → **taux de taxe manuels** (`TaxRate`) choisis selon l'adresse du garage (RE 8,5 %, métropole 20 %, etc.), table paramétrable. **→ Q9** (entité qui facture).
+- **TVA** : La Réunion est hors du territoire TVA de l'UE ; le taux est de 8,5 %. Stripe Tax ne traite pas forcément les DOM correctement → **taux de taxe manuels** (`TaxRate`) choisis selon l'adresse du garage (RE 8,5 %, métropole 20 %, etc.), table paramétrable. 
 - Garde-fous : création de fiche refusée au-delà du quota (message + bouton « Changer de formule ») ; fonctionnalités Pro masquées en Découverte ; essai = Pro complet.
 - Rôles : propriétaire (facturation, charte, canaux) / vendeur (fiches, photos, publication).
 
@@ -224,11 +260,11 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 | PR | Contenu | Tests |
 |---|---|---|
 | 1 | Squelette : Next.js + TS + Tailwind + PWA (manifest, icônes, service worker), Prisma + schéma, docker-compose (pg, redis, minio), Auth.js, README, `.env.example`, CI GitHub Actions | lint, typecheck, Vitest vide |
-| 2 | Multi-garage, rôles, réglages garage (charte, adresse, horaires, Waze), gabarit de texte + règles (données), seed Nad Autos / Pop Car | règles (« reprise » sous toutes ses formes, accents, majuscules), rendu du gabarit, prix barré |
-| 3 | Fiche VO : scan OCR (tesseract.js + regex SIV `AA-123-AA`), saisie manuelle, `PlateProvider` (2 fournisseurs + cache + Fake), champs complémentaires, quota | normalisation plaque, fallback, cache, quota |
-| 4 | **Bannière** Nad Autos 4:5 et 1:1 (Playwright, worker) + gabarit générique | **comparaison d'images vs `/samples`** (seuil à définir), snapshot |
-| 5 | Prise de vue guidée, import galerie (HEIC → JPEG), dHash doublons, classement IA des vues | dHash, détection vues manquantes |
-| 6 | Texte (gabarit + LLM + règles), story, affichette PDF, carrousel, écran de vérification (réordonner, éditer), téléchargements, kits Leboncoin / Marketplace | parcours E2E mobile complet en mode démo |
+| 2 | Multi-garage, rôles, réglages garage (charte, adresse, horaires, Waze, vue bannière), gabarit de texte + règles (données), seed depuis `samples/nadautos/garage.json` | les 3 `post-publie.txt` reproduits **à l'identique** ; « reprise » et « garantie » sous toutes leurs formes ; prix barré |
+| 3 | Fiche VO (version découpée en motorisation + finition) : scan OCR (tesseract.js + regex SIV `AA-123-AA`), saisie manuelle, `PlateProvider` (2 fournisseurs + cache + Fake), champs complémentaires, quota | normalisation plaque, fallback, cache, quota |
+| 4 | **Bannière** Nad Autos 4:5 et 1:1 (Playwright, worker, préréglage photo sharp) + gabarit Pop Car 3:2 + gabarit générique | **comparaison d'images vs `samples/nadautos/clio/00-banniere.png`** (seuil) + planche avant/après pour validation du garage |
+| 5 | Prise de vue guidée, import galerie (HEIC → JPEG), dHash doublons, classement IA des vues | `doublon-de-03.jpg` détecté ; vues manquantes (T-Roc, i10 : pas d'avant droit) ; classement sur noms aléatoires |
+| 6 | Texte (gabarit + LLM + règles), story (spec Canva, comparée aux 3 aperçus), affichette PDF, carrousel, écran de vérification (réordonner, éditer), téléchargements, kits Leboncoin / Marketplace | parcours E2E mobile complet en mode démo |
 
 **Phase 2 — Publication** : PR 7 connexion Meta + doc revue d'app ; PR 8 publication immédiate/programmée, statuts, relances ; PR 9 Stripe (abonnements, essai, quotas, TVA, portail) ; PR 10 tableau admin des coûts.
 
@@ -242,9 +278,9 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 |---|---|---|
 | **Plaques réunionnaises non couvertes** par les API SIV (aucun fournisseur ne mentionne les DOM) | Cœur du parcours | **Premier vrai appel dès qu'une clé est disponible** (GJ-320-WM, GK-040-FH) sur 2 fournisseurs ; saisie manuelle complète toujours possible ; lecture de la carte grise par IA en secours |
 | Champs absents (finition, nombre de rapports) | Texte incomplet | Champs éditables, lecture de la fiche papier par IA (option) |
-| Bannière « approchante » refusée | Adoption | Comparaison d'images automatisée ; **besoin des polices et du logo d'origine** |
+| Bannière « approchante » refusée | Adoption | Photo dédiée devant l’enseigne + préréglage photo fixe ; polices OFL proches ; comparaison d’images + validation du garage sur téléphone |
 | Revue d'app Meta longue ou refusée | Phase 2 | Mode développement + testeurs pour les pilotes ; dossier de revue préparé dès la PR 7 |
-| Carrousel IG recadré au ratio de la 1re image | Photos rognées | Versions 4:5 cadrées (Q8) |
+| Carrousel IG recadré au ratio de la 1re image | Photos rognées | Fond flou 4:5 (décidé) |
 | OCR navigateur peu fiable au soleil / plaques sales | Friction | Cadre de visée, regex SIV, champ manuel toujours visible, correction en 1 tap |
 | Caméra PWA iOS limitée | Qualité photo | Appareil photo natif via `<input capture>` |
 | TVA DOM mal gérée par Stripe Tax | Factures fausses | Taux manuels par région |
@@ -255,16 +291,9 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 
 ## 11. Questions ouvertes
 
-1. **Fichiers manquants** (§ 0) : peux-tu ajouter `/landing` et `/samples` (bannière d'origine, polices, logo SVG, photos d'exemple, `story-spec.md`) ?
-2. **Fournisseur de plaque** : lequel prends-tu en principal pour le premier test (RapidAPI gratuit 10 req/mois suffit pour vérifier GJ-320-WM) ? Peux-tu fournir une clé ?
-3. **Quota** : une fiche créée puis supprimée le même mois compte-t-elle ? (Proposition : oui, sauf suppression dans les 10 minutes, pour les erreurs de saisie.)
-4. **Prix barré** : sur la bannière aussi, ou seulement dans le texte ?
-5. **Options** : le gabarit Nad Autos n'a pas de ligne « options ». Où les afficher (texte ? Leboncoin seulement ?)
-6. **Texte** : OK pour l'approche hybride (gabarit déterministe, LLM limité aux champs rédactionnels) ?
-7. **Pop Car** : avons-nous sa charte, sa bannière et son gabarit de texte ? Même niveau d'exigence « à l'identique » ?
-8. **Carrousel 4:5** : recadrer les photos en 4:5 (ajustable) ou fond flou autour de la photo entière ?
-9. **Facturation** : quelle entité facture (siège à La Réunion ? en métropole ?), pour le taux de TVA et les mentions légales ?
-10. **Hébergement** : OK pour Scaleway (Paris) ? Un nom de domaine est-il prévu (nécessaire pour les e-mails, la revue Meta et les URL publiques de médias) ?
-11. **Story Facebook** : à publier aussi sur la Page, ou Instagram seulement ?
-12. **Horaires / Waze / adresse d'accès** de Nad Autos : à me fournir pour le seed (ou je mets des valeurs factices).
-13. **Compte Meta** : qui crée l'app Meta et porte la vérification d'entreprise (Taochy ? une société ParcSignal ?) ?
+1. **Photo « devant l'enseigne »** de l'i10 et du T-Roc, pour tester trois bannières au lieu d'une.
+2. **Landing vs Phase 1** : livrer détourage + plaques masquées dès la Phase 1, ou retirer « Photos studio et plaques masquées » de Découverte ? Et retirer « IA » de « vidéo IA » ?
+3. **Ordre des vues** : la vue 2 (avant droit) devient la photo de bannière devant l'enseigne chez Nad Autos. OK ?
+4. **Libellé boîte** sur la bannière : « MANUELLE / BOÎTE (6 RAPPORTS) » (Clio) ou « BOÎTE MANUELLE (6 RAPPORTS) » (T-Roc) ?
+5. **Pop Car** : gabarit de texte, règles, horaires, et accord écrit pour l'usage public de sa bannière.
+6. Société qui facture, nom de domaine, clé API plaque (cf. § 0).
