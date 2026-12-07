@@ -81,5 +81,27 @@ test.describe("supports, vérification, kits", () => {
     await expect(suivi.getByText("Programmée")).toHaveCount(4);
     await page.getByRole("button", { name: "Annuler" }).first().click();
     await expect(suivi.getByText("Programmée")).toHaveCount(3);
+
+    // Boost local (simulé en démo) sur la publication Facebook.
+    await page.getByText("Booster autour du garage").click();
+    await page.getByRole("button", { name: "Booster (simulé)" }).click();
+    await expect(page.getByText("✓ Boost lancé (simulé).")).toBeVisible();
+    await expect(page.getByText(/Boost : 5 €\/jour, 3 j, 20 km · en cours/)).toBeVisible();
+
+    // Vidéo verticale (formule Pro pendant l'essai).
+    const studioUrl = publishUrl.replace("/publier", "/studio");
+    await page.goto(studioUrl);
+    await page.getByRole("button", { name: "Créer la vidéo" }).click();
+    await expect(page.getByLabel("Vidéo verticale")).toBeVisible({ timeout: 60_000 });
+
+    // Vendu : les visuels sont refaits avec le bandeau, à valider à nouveau ; plus rien de programmé.
+    await page.goto(publishUrl.replace("/publier", ""));
+    await page.getByRole("button", { name: "Vendu" }).click();
+    await page.waitForURL(/\/studio$/);
+    await expect(page.getByRole("button", { name: "Tout est bon ✓" })).toBeVisible({ timeout: 30_000 });
+    await page.goto(publishUrl);
+    await expect(suivi.getByText("Programmée")).toHaveCount(0);
+    await page.goto(publishUrl.replace("/publier", ""));
+    await expect(page.getByText("Statut : Vendu")).toBeVisible();
   });
 });

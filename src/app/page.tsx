@@ -13,7 +13,9 @@ const STATUS_LABELS = {
   ARCHIVED: "Archivé",
 } as const;
 import { db } from "@/lib/db";
-import { PLANS, TRIAL_PLAN, monthRange, quotaState, type PlanId } from "@/domain/billing/plans";
+import { PLANS } from "@/domain/billing/plans";
+import { garageAccess, monthUsage } from "@/server/billing";
+import { staleVehicles } from "@/domain/vehicle/status";
 
 export default async function HomePage() {
   const { current: membership, memberships } = await currentMembership();
@@ -39,17 +41,16 @@ export default async function HomePage() {
     where: { id: membership.garageId },
     include: { subscription: true },
   });
-  const plan: PlanId = (garage.subscription?.plan as PlanId | undefined) ?? TRIAL_PLAN;
-  const { start, end } = monthRange(new Date(), garage.timezone);
-  const used = await db.vehicle.count({
-    where: { garageId: garage.id, generatedAt: { gte: start, lt: end } },
-  });
-  const quota = quotaState(used, plan);
+  const access = await garageAccess(garage.id);
+  const plan = access.plan;
+  const quota = await monthUsage(garage, plan);
   const vehicles = await db.vehicle.findMany({
     where: { garageId: garage.id, status: { not: "ARCHIVED" } },
     orderBy: { createdAt: "desc" },
     take: 100,
+    include: { publications: { where: { status: "PUBLISHED" }, orderBy: { updatedAt: "desc" }, take: 1, select: { updatedAt: true } } },
   });
+  const stale = staleVehicles(vehicles.map((v) => ({ ...v, lastPublishedAt: v.publications[0]?.updatedAt ?? null })));
 
   return (
     <main className="mx-auto flex max-w-md flex-col gap-6 px-5 py-8">
@@ -89,9 +90,34 @@ export default async function HomePage() {
           <strong className="text-2xl">
             {quota.used} / {quota.limit}
           </strong>{" "}
-          VO ce mois · {garage.subscription ? `formule ${PLANS[plan].label}` : `essai ${PLANS[plan].label}`}
+          VO ce mois · {access.ok && access.trial ? `essai ${PLANS[plan].label} (${access.trialDaysLeft} j)` : `formule ${PLANS[plan].label}`}
         </p>
+        {!access.ok && (
+          <p role="alert" className="mt-2 font-semibold text-alert">
+            Essai ou abonnement terminé.{" "}
+            <Link href="/abonnement" className="underline">
+              Choisir une formule
+            </Link>
+          </p>
+        )}
       </section>
+
+      {stale.length > 0 && (
+        <section aria-label="À relancer" className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4">
+          <h2 className="text-lg font-bold">À relancer</h2>
+          <p className="text-sm">En ligne depuis 3 semaines ou plus : republiez avec une autre photo en tête ou un prix ajusté.</p>
+          <ul className="mt-2 flex flex-col gap-2">
+            {stale.slice(0, 5).map((v) => (
+              <li key={v.id}>
+                <Link href={`/vo/${v.id}/studio`} className="flex min-h-12 items-center justify-between font-semibold underline">
+                  <span>{[v.make, v.model].join(" ")}</span>
+                  <span>{v.daysOnline} jours</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Link href="/vo/nouveau" className="btn-accent text-xl">
         ➕ Nouveau VO

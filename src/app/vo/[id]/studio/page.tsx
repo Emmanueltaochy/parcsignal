@@ -10,7 +10,9 @@ import { vehicleFacts } from "@/server/vehicle";
 import { services } from "@/lib/env";
 import { AutoRefresh } from "./AutoRefresh";
 import { TextEditor } from "./TextEditor";
-import { generateAction, movePhotoAction, validateAction } from "./actions";
+import { generateAction, movePhotoAction, validateAction, videoAction } from "./actions";
+import { garageAccess } from "@/server/billing";
+import { can } from "@/domain/billing/access";
 
 export const metadata = { title: "Vérification · ParcSignal" };
 
@@ -20,6 +22,8 @@ const ERRORS: Record<string, string> = {
   quota: "Quota du mois atteint : changez de formule pour créer les supports de ce VO.",
   "pas-pret": "Les supports ne sont pas encore tous prêts.",
   abonnement: "Votre essai ou votre abonnement est terminé : choisissez une formule pour créer de nouveaux supports.",
+  "video-formule": "La vidéo est incluse à partir de la formule Pro.",
+  "video-pas-pret": "Créez d’abord les supports : la vidéo est montée à partir d’eux.",
   regles: "Le texte enfreint une règle du garage : corrigez-le avant de valider.",
 };
 
@@ -36,11 +40,16 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
   ]);
   const l = visualLabels(vehicleFacts(vehicle));
   const pending = assets.some((a) => a.status === "PENDING" || a.status === "RUNNING");
-  const failed = assets.filter((a) => a.status === "FAILED");
+  // La vidéo est facultative : elle ne bloque jamais la validation.
+  const supports = assets.filter((a) => a.kind !== "VIDEO");
+  const supportsPending = supports.some((a) => a.status === "PENDING" || a.status === "RUNNING");
+  const failed = supports.filter((a) => a.status === "FAILED");
   const banners = assets.filter((a) => a.kind === "BANNER");
   const carousel = assets.filter((a) => a.kind === "CAROUSEL_ITEM");
   const storyAsset = assets.find((a) => a.kind === "STORY");
   const posterAsset = assets.find((a) => a.kind === "POSTER_PDF");
+  const videoAsset = assets.find((a) => a.kind === "VIDEO");
+  const videoAllowed = can.video(await garageAccess(garage.id));
   const violations = (listing?.ruleViolations ?? []) as unknown as Violation[];
   const label = (v: string | null) => settings.views.find((x) => x.id === v)?.label ?? "Photo";
 
@@ -86,9 +95,9 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
         </section>
       ) : (
         <>
-          {pending && (
+          {supportsPending && (
             <p role="status" className="rounded-2xl bg-mist p-4 font-semibold">
-              Création en cours… {assets.filter((a) => a.status === "DONE").length} / {assets.length} prêts
+              Création en cours… {supports.filter((a) => a.status === "DONE").length} / {supports.length} prêts
             </p>
           )}
           {failed.length > 0 && (
@@ -176,12 +185,35 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
             )}
           </section>
 
+          <section id="video" aria-label="Vidéo" className="flex flex-col gap-3">
+            <h2 className="text-2xl font-extrabold">Vidéo</h2>
+            {!videoAllowed ? (
+              <p className="text-moss">Vidéo verticale (Reels, stories) incluse à partir de la formule Pro.</p>
+            ) : videoAsset?.url ? (
+              <>
+                <video src={videoAsset.url} controls playsInline muted className="mx-auto w-2/3 rounded-2xl border-2 border-line" aria-label="Vidéo verticale" />
+                <form action={videoAction.bind(null, vehicle.id)}>
+                  <button className="btn btn-ghost w-full">Refaire la vidéo</button>
+                </form>
+              </>
+            ) : videoAsset && videoAsset.status !== "FAILED" ? (
+              <p>Montage en cours…</p>
+            ) : (
+              <form action={videoAction.bind(null, vehicle.id)} className="flex flex-col gap-2">
+                <p className="text-moss">10 à 20 secondes, format vertical, sans musique : ajoutez-en une dans Instagram ou TikTok.</p>
+                <button className="btn btn-ghost w-full" disabled={pending}>
+                  Créer la vidéo
+                </button>
+              </form>
+            )}
+          </section>
+
           <section className="flex flex-col gap-3 border-t-2 border-line pt-6">
             {vehicle.validatedAt ? (
               <p className="font-semibold text-moss">✓ Validé le {vehicle.validatedAt.toLocaleDateString("fr-FR")}</p>
             ) : (
               <form action={validateAction.bind(null, vehicle.id)}>
-                <button className="btn btn-accent w-full text-xl" disabled={pending || failed.length > 0 || violations.length > 0}>
+                <button className="btn btn-accent w-full text-xl" disabled={supportsPending || failed.length > 0 || violations.length > 0}>
                   Tout est bon ✓
                 </button>
               </form>

@@ -4,6 +4,10 @@ import { garageFacts, requireVehicle, vehicleFacts } from "@/server/vehicle";
 import { FIELD_LABELS, missingForGeneration } from "@/domain/vehicle/readiness";
 import { parseGarageSettings } from "@/domain/garage/settings";
 import { VehicleForm } from "./VehicleForm";
+import { setStatusAction } from "../actions";
+import { STATUS_ACTION_LABELS, statusActions } from "@/domain/vehicle/status";
+
+const STATUS_LABELS = { DRAFT: "Brouillon", READY: "Prêt", PUBLISHED: "En ligne", RESERVED: "Réservé", SOLD: "Vendu", ARCHIVED: "Archivé" } as const;
 
 export const metadata = { title: "Fiche VO · ParcSignal" };
 
@@ -35,6 +39,22 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
         <h1 className="mt-2 text-3xl font-extrabold">{title}</h1>
         {vehicle.plate && <p className="mt-1 font-mono text-lg font-bold">{vehicle.plate}</p>}
       </header>
+
+      <section aria-label="Statut" className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-white p-4">
+        <p className="text-lg">
+          Statut : <strong>{STATUS_LABELS[vehicle.status]}</strong>
+        </p>
+        <div className="grid grid-cols-2 gap-3">
+          {statusActions(vehicle.status).map((a) => (
+            <form key={a} action={setStatusAction.bind(null, vehicle.id, a)}>
+              <button className={`btn w-full ${a === "sell" ? "btn-accent" : "btn-ghost"}`}>{STATUS_ACTION_LABELS[a]}</button>
+            </form>
+          ))}
+        </div>
+        {vehicle.generatedAt && (
+          <p className="text-sm text-moss">Réservé ou vendu : la bannière et la story reçoivent un bandeau, à valider puis publier si vous le souhaitez.</p>
+        )}
+      </section>
 
       {notice && (
         <p role="status" className={`rounded-2xl p-4 font-semibold ${notice.tone === "ok" ? "bg-lime" : "bg-amber-200"}`}>

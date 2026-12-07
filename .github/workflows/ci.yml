@@ -38,6 +38,8 @@ jobs:
       - run: npm run db:seed
       - run: npm run build
       - run: npx playwright install --with-deps chromium
+      - name: ffmpeg (vidéo verticale)
+        run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg)
       - name: Parcours mobile (Playwright)
         run: |
           npm start > server.log 2>&1 &

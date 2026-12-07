@@ -1,4 +1,6 @@
 "use server";
+import { applyStatusAction, stampFor, statusActions, type StatusAction } from "@/domain/vehicle/status";
+import { requestGeneration } from "@/server/studio";
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
@@ -123,4 +125,24 @@ export async function saveVehicle(id: string, _prev: VehicleSaveState, formData:
   revalidatePath(`/vo/${id}`);
   revalidatePath("/");
   return { ok: true, message: "Fiche enregistrée." };
+}
+
+/** Réservé / Vendu / Remettre en vente / Archiver. Les visuels déjà créés reçoivent (ou perdent) le tampon. */
+export async function setStatusAction(id: string, action: StatusAction) {
+  const { userId, vehicle } = await requireVehicle(id);
+  if (!statusActions(vehicle.status).includes(action)) redirect(`/vo/${vehicle.id}`);
+  const published = (await db.publication.count({ where: { vehicleId: vehicle.id, status: "PUBLISHED" } })) > 0;
+  const status = applyStatusAction(action, published);
+  await db.vehicle.update({ where: { id: vehicle.id }, data: { status } });
+  if (status === "SOLD" || status === "ARCHIVED") {
+    // Un VO vendu ne doit plus partir sur les réseaux comme « disponible ».
+    await db.publication.updateMany({ where: { vehicleId: vehicle.id, status: "SCHEDULED" }, data: { status: "CANCELLED" } });
+  }
+  await db.auditLog.create({ data: { garageId: vehicle.garageId, userId, action: `vehicle.${action}`, entity: "Vehicle", entityId: vehicle.id, data: { from: vehicle.status, to: status } } });
+  const stampChanged = stampFor(vehicle.status) !== stampFor(status);
+  if (vehicle.generatedAt && stampChanged && status !== "ARCHIVED") {
+    await requestGeneration(vehicle.id);
+    redirect(`/vo/${vehicle.id}/studio`);
+  }
+  redirect(status === "ARCHIVED" ? "/" : `/vo/${vehicle.id}`);
 }

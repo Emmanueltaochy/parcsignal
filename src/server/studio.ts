@@ -4,6 +4,9 @@ import sharp from "sharp";
 import type { AssetKind, Prisma } from "@/generated/prisma/client";
 import { PLANS } from "@/domain/billing/plans";
 import { garageAccess, monthUsage } from "./billing";
+import { can } from "@/domain/billing/access";
+import { VIDEO_MAX_IMAGES, VIDEO_TIMELINE } from "@/domain/video/timeline";
+import { renderVideo } from "./video";
 import { parseGarageSettings, type GarageSettings } from "@/domain/garage/settings";
 import { pickView, visualLabels } from "@/domain/render/labels";
 import { buildListing, checkEditedListing } from "@/domain/text/listing";
@@ -322,4 +325,58 @@ export async function saveEditedListing(vehicleId: string, body: string) {
     },
   });
   return check;
+}
+
+// ───── Vidéo verticale (formules Pro et Parc) ─────
+
+/** Demande la vidéo : à partir des supports déjà prêts (bannière, carrousel, story). */
+export async function requestVideo(vehicleId: string): Promise<{ ok: true } | { error: "formule" | "pas-pret" }> {
+  const vehicle = await db.vehicle.findUniqueOrThrow({ where: { id: vehicleId } });
+  if (!can.video(await garageAccess(vehicle.garageId))) return { error: "formule" };
+  const ready = await db.asset.count({ where: { vehicleId, status: "DONE", kind: { in: ["BANNER", "STORY"] } } });
+  if (ready === 0) return { error: "pas-pret" };
+  await db.asset.upsert({
+    where: { vehicleId_kind_variant: { vehicleId, kind: "VIDEO", variant: "default" } },
+    create: { vehicleId, kind: "VIDEO", variant: "default", inputHash: "", status: "PENDING" },
+    update: { status: "PENDING", error: null },
+  });
+  await (await getQueue()).add("video", { vehicleId }, { attempts: 1 });
+  return { ok: true };
+}
+
+/** Coût CPU estimé : ~0,05 € par heure de vCPU (instance Scaleway), en micro-euros par seconde. */
+const VIDEO_MICROS_PER_SECOND = 14;
+
+export async function generateVideo(vehicleId: string) {
+  const ctx = await loadContext(vehicleId);
+  const s = storage();
+  const asset = await db.asset.findUniqueOrThrow({ where: { vehicleId_kind_variant: { vehicleId, kind: "VIDEO", variant: "default" } } });
+  try {
+    const done = await db.asset.findMany({ where: { vehicleId, status: "DONE", kind: { in: ["BANNER", "CAROUSEL_ITEM", "STORY"] } } });
+    const banner = ["4x5", "landscape", "1x1"].map((v) => done.find((a) => a.kind === "BANNER" && a.variant === v)).find(Boolean);
+    const items = done.filter((a) => a.kind === "CAROUSEL_ITEM").sort((a, b) => a.variant.localeCompare(b.variant));
+    const story = done.find((a) => a.kind === "STORY");
+    // Bannière en ouverture, photos, et la story (coordonnées du garage) pour finir.
+    const sources = [banner, ...items.slice(0, VIDEO_MAX_IMAGES - 2), story].filter((a): a is NonNullable<typeof a> => Boolean(a?.storageKey));
+    const inputHash = hash(sources.map((a) => a.storageKey));
+    if (asset.status === "DONE" && asset.inputHash === inputHash && asset.storageKey) return;
+    await db.asset.update({ where: { id: asset.id }, data: { status: "RUNNING" } });
+    const frames = await Promise.all(
+      sources.map(async (a) => {
+        const img = await s.get(a.storageKey!);
+        return a.kind === "STORY"
+          ? sharp(img).resize(VIDEO_TIMELINE.width, VIDEO_TIMELINE.height, { fit: "cover" }).jpeg({ quality: 92 }).toBuffer()
+          : blurredFrame(img, { width: VIDEO_TIMELINE.width, height: VIDEO_TIMELINE.height, quality: 92 });
+      }),
+    );
+    const { mp4, cpuSeconds } = await renderVideo(frames);
+    const key = `garages/${ctx.garage.id}/vehicles/${vehicleId}/assets/video-${inputHash.slice(0, 8)}.mp4`;
+    await s.put(key, mp4, "video/mp4");
+    if (asset.storageKey && asset.storageKey !== key) await s.delete(asset.storageKey).catch(() => undefined);
+    await db.asset.update({ where: { id: asset.id }, data: { storageKey: key, inputHash, status: "DONE", error: null } });
+    await cost(ctx, "VIDEO_CPU", "ffmpeg", Math.round(cpuSeconds * VIDEO_MICROS_PER_SECOND));
+  } catch (e) {
+    console.error("[studio] vidéo en échec", e);
+    await db.asset.update({ where: { id: asset.id }, data: { status: "FAILED", error: "La vidéo n’a pas pu être créée." } });
+  }
 }

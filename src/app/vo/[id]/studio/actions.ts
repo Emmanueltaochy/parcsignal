@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { requireVehicle } from "@/server/vehicle";
-import { requestGeneration, saveEditedListing } from "@/server/studio";
+import { requestGeneration, requestVideo, saveEditedListing } from "@/server/studio";
 import type { Violation } from "@/domain/text/rules";
 
 const path = (id: string) => `/vo/${id}/studio`;
@@ -69,4 +69,11 @@ export async function validateAction(vehicleId: string) {
   });
   await db.auditLog.create({ data: { garageId: vehicle.garageId, userId, action: "vehicle.validate", entity: "Vehicle", entityId: vehicle.id, data: {} } });
   redirect(`${path(vehicle.id)}?valide=1`);
+}
+
+export async function videoAction(vehicleId: string) {
+  const { vehicle } = await requireVehicle(vehicleId);
+  const res = await requestVideo(vehicle.id);
+  if ("error" in res) redirect(`${path(vehicle.id)}?erreur=video-${res.error}`);
+  redirect(`${path(vehicle.id)}?video=1`);
 }

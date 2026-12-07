@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireVehicle } from "@/server/vehicle";
 import { parseReunionLocal } from "@/domain/publish/plan";
 import { cancelPublication, retryPublication, schedulePublications } from "@/server/publish";
+import { boostPublication } from "@/server/boost";
 
 const path = (id: string) => `/vo/${id}/publier`;
 
@@ -37,4 +38,13 @@ export async function cancelAction(vehicleId: string, publicationId: string) {
   await own(vehicleId, publicationId);
   await cancelPublication(publicationId);
   revalidatePath(path(vehicleId));
+}
+
+export async function boostAction(vehicleId: string, publicationId: string, form: FormData) {
+  const { userId, vehicle } = await requireVehicle(vehicleId);
+  await own(vehicleId, publicationId);
+  const res = await boostPublication(publicationId, Object.fromEntries(form));
+  if ("error" in res) redirect(`${path(vehicle.id)}?erreur=boost-${res.error}`);
+  await db.auditLog.create({ data: { garageId: vehicle.garageId, userId, action: "boost.created", entity: "Publication", entityId: publicationId, data: Object.fromEntries(form) as Record<string, string> } });
+  redirect(`${path(vehicle.id)}?boost=1`);
 }

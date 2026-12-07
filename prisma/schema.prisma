@@ -352,7 +352,23 @@ model Publication {
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
 
+  boosts      Boost[]
+
   @@index([status, scheduledAt])
+}
+
+/// Diffusion payante locale d'une publication Facebook (rayon autour du garage).
+model Boost {
+  id               String      @id @default(cuid())
+  publicationId    String
+  publication      Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  dailyBudgetCents Int
+  days             Int
+  radiusKm         Int
+  status           String      @default("pending") // pending, active, done, failed
+  externalId       String?
+  lastError        String?
+  createdAt        DateTime    @default(now())
 }
 
 // ───────────── Abonnement et coûts ─────────────

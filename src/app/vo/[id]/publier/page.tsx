@@ -8,7 +8,8 @@ import { can } from "@/domain/billing/access";
 import { parseGarageSettings } from "@/domain/garage/settings";
 import { CHANNEL_LABELS, formatReunion } from "@/domain/publish/plan";
 import { AutoRefresh } from "../studio/AutoRefresh";
-import { cancelAction, publishAction, retryAction } from "./actions";
+import { boostAction, cancelAction, publishAction, retryAction } from "./actions";
+import { BOOST_DEFAULTS } from "@/domain/ads/boost";
 
 export const metadata = { title: "Publier · ParcSignal" };
 
@@ -19,6 +20,10 @@ const ERRORS: Record<string, string> = {
   "instagram-absent": "Aucun compte Instagram professionnel n’est relié à la page Facebook.",
   date: "Date invalide ou passée.",
   formule: "La publication automatique est incluse à partir de la formule Pro.",
+  "boost-indisponible": "Le boost local n’est pas encore disponible pour votre garage.",
+  "boost-valeurs": "Budget, durée ou rayon hors des limites (2 à 50 €/jour, 1 à 14 jours, 5 à 60 km).",
+  "boost-publication": "Seule une publication Facebook en ligne peut être boostée.",
+  "boost-formule": "Le boost est inclus à partir de la formule Pro.",
 };
 const STATUS: Record<string, string> = {
   SCHEDULED: "Programmée",
@@ -38,15 +43,20 @@ function timing(pubs: { status: string; scheduledAt: Date }[]) {
   };
 }
 
-export default async function PublishPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erreur?: string }> }) {
+export default async function PublishPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erreur?: string; boost?: string }> }) {
   const { id } = await params;
-  const { ok, erreur } = await searchParams;
+  const { ok, erreur, boost } = await searchParams;
   const { vehicle, membership } = await requireVehicle(id);
   const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId } });
   const settings = parseGarageSettings(garage.settings);
   const conn = await metaConnection(garage.id);
   const allowed = can.publish(await garageAccess(garage.id));
-  const pubs = await db.publication.findMany({ where: { vehicleId: vehicle.id, status: { not: "CANCELLED" } }, orderBy: [{ createdAt: "desc" }, { scheduledAt: "asc" }], take: 12 });
+  const pubs = await db.publication.findMany({
+    where: { vehicleId: vehicle.id, status: { not: "CANCELLED" } },
+    orderBy: [{ createdAt: "desc" }, { scheduledAt: "asc" }],
+    take: 12,
+    include: { boosts: { orderBy: { createdAt: "desc" }, take: 1 } },
+  });
   const { active, minDate } = timing(pubs);
   const networks = [settings.channels.instagram && "Instagram", settings.channels.facebook && "Facebook"].filter(Boolean).join(" et ");
 
@@ -68,6 +78,7 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
           )}
         </p>
       )}
+      {boost && <p role="status" className="rounded-2xl bg-lime p-4 font-semibold">✓ Boost lancé{services.meta !== "live" ? " (simulé)" : ""}.</p>}
       {ok && <p role="status" className="rounded-2xl bg-lime p-4 font-semibold">✓ C’est parti. Suivez l’état ci-dessous.</p>}
 
       {!vehicle.validatedAt ? (
@@ -133,6 +144,34 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
                   <a href={p.permalink} target="_blank" rel="noopener" className="underline">
                     Voir la publication
                   </a>
+                )}
+                {p.channel === "FACEBOOK_FEED" && p.status === "PUBLISHED" && allowed && (
+                  p.boosts[0] ? (
+                    <span className="text-sm font-semibold">
+                      Boost : {p.boosts[0].dailyBudgetCents / 100} €/jour, {p.boosts[0].days} j, {p.boosts[0].radiusKm} km · {p.boosts[0].status === "active" ? "en cours" : p.boosts[0].status}
+                    </span>
+                  ) : services.meta === "live" ? (
+                    <span className="text-sm text-moss">Boost local autour du garage : bientôt disponible.</span>
+                  ) : (
+                    <details className="rounded-xl bg-mist p-3">
+                      <summary className="min-h-10 cursor-pointer font-semibold">Booster autour du garage</summary>
+                      <form action={boostAction.bind(null, vehicle.id, p.id)} className="mt-2 grid grid-cols-3 gap-2">
+                        <label className="flex flex-col text-sm">
+                          € / jour
+                          <input name="dailyBudgetEur" type="number" inputMode="numeric" min={2} max={50} defaultValue={BOOST_DEFAULTS.dailyBudgetEur} className="min-h-12 rounded-xl border-2 border-ink px-2" />
+                        </label>
+                        <label className="flex flex-col text-sm">
+                          Jours
+                          <input name="days" type="number" inputMode="numeric" min={1} max={14} defaultValue={BOOST_DEFAULTS.days} className="min-h-12 rounded-xl border-2 border-ink px-2" />
+                        </label>
+                        <label className="flex flex-col text-sm">
+                          Rayon (km)
+                          <input name="radiusKm" type="number" inputMode="numeric" min={5} max={60} defaultValue={BOOST_DEFAULTS.radiusKm} className="min-h-12 rounded-xl border-2 border-ink px-2" />
+                        </label>
+                        <button className="btn btn-primary col-span-3">Booster (simulé)</button>
+                      </form>
+                    </details>
+                  )
                 )}
                 {p.status === "FAILED" && (
                   <form action={retryAction.bind(null, vehicle.id, p.id)}>

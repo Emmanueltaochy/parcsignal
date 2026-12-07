@@ -27,3 +27,23 @@ test("tableau des coûts : invisible pour un garage", async ({ page }) => {
   const res = await page.goto("/admin");
   expect(res?.status()).toBe(404);
 });
+
+test("équipe : une place en Pro, trois en Parc", async ({ page }) => {
+  await login(page);
+  await page.goto("/reglages/equipe");
+  await expect(page.getByText("1 / 1 utilisateur")).toBeVisible();
+  await expect(page.getByText("Pour ajouter un vendeur, passez à la formule Parc")).toBeVisible();
+
+  await page.goto("/abonnement");
+  await page.getByRole("button", { name: "Choisir Parc" }).click();
+  await expect(page.getByText("Formule Parc", { exact: true })).toBeVisible();
+
+  await page.goto("/reglages/equipe");
+  await expect(page.getByText("1 / 3 utilisateurs")).toBeVisible();
+  await page.getByLabel("Ajouter un vendeur").fill("vendeur.e2e@parcsignal.test");
+  await page.getByRole("button", { name: "Ajouter" }).click();
+  await expect(page.getByText(/✓ Ajouté/)).toBeVisible();
+  await expect(page.getByText("2 / 3 utilisateurs")).toBeVisible();
+  await page.getByRole("button", { name: "Retirer vendeur.e2e@parcsignal.test" }).click();
+  await expect(page.getByText("1 / 3 utilisateurs")).toBeVisible();
+});

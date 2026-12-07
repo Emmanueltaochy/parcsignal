@@ -295,7 +295,8 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 
 ## 9. Phasage en PR
 
-Avancement : **PR 1 ✅** (squelette) · **PR 2 ✅** (réglages garage, moteur de texte et règles) · **PR 3 ✅** (fiche VO, plaque, OCR) · **PR 5 ✅** (prise de vue guidée ; faite avant la PR 4, qui a besoin des photos stockées).
+Avancement : **Phases 1, 2 et 3 livrées** (PR 1 à 10 + Phase 3), toutes testées en mode démo (unitaires + parcours mobiles iPhone/Android).
+Reste à faire avec de vraies clés : plaque, Photoroom, IA, S3 Scaleway, Meta (garages testeurs), Stripe (prix et taux de TVA). Boost local : parcours simulé seulement, la version réelle attend le compte publicitaire de chaque garage et l'autorisation `ads_management`. Décor Nad Autos à fournir.
 
 PR 5, ce qui est vérifié et ce qui ne l'est pas :
 - vérifié : `doublon-de-03.jpg` signalé dès l'envoi et dans le récapitulatif (distance 0 ; paire non doublon la plus proche des photos pilotes : 23 ; seuil 12) ; vues manquantes ; vue facultative passée ; fichier illisible refusé avec un message ;

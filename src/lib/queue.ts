@@ -16,6 +16,8 @@ export type JobPayloads = {
   generate: { vehicleId: string };
   /** Publication programmée (Instagram / Facebook). */
   publish: { publicationId: string };
+  /** Vidéo verticale (ffmpeg). */
+  video: { vehicleId: string };
   // Ajoutés par les PR suivantes : render, publish, video…
 };
 export type JobName = keyof JobPayloads;
