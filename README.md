@@ -39,8 +39,8 @@ Le bandeau vert en haut liste les services simulés. Chaque service passe en ré
 |---|---|---|
 | Plaque | données factices | API plaque (principale + secours, avec cache) |
 | Détourage | détourage simulé | Photoroom |
-| IA | gabarit seul | API Claude |
-| Stockage | disque local `./.data/storage` | S3 (Scaleway Paris) |
+| IA | gabarit seul ; la vue choisie par le vendeur est reprise telle quelle | API Claude (texte, contrôle des vues photo) |
+| Stockage | disque local `./.data/storage`, servi par des liens signés | S3 (Scaleway Paris), liens pré-signés |
 | File de tâches | en mémoire, dans l'application | Redis + `npm run worker` |
 | E-mail | lien écrit dans la console | SMTP (Brevo) |
 | Meta, Stripe | publication et paiement simulés | API réelles (Phase 2) |

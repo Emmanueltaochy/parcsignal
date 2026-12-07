@@ -10,6 +10,8 @@ export const QUEUE_NAME = "parcsignal";
 
 export type JobPayloads = {
   ping: { at: string };
+  /** Analyse IA d'une photo (vue reconnue, qualité). */
+  classifyPhoto: { photoId: string };
   // Ajoutés par les PR suivantes : render, publish, video…
 };
 export type JobName = keyof JobPayloads;

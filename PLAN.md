@@ -295,7 +295,12 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 
 ## 9. Phasage en PR
 
-Avancement : **PR 1 ✅** (squelette) · **PR 2 ✅** (réglages garage, moteur de texte et règles) · **PR 3 ✅** (fiche VO, plaque, OCR).
+Avancement : **PR 1 ✅** (squelette) · **PR 2 ✅** (réglages garage, moteur de texte et règles) · **PR 3 ✅** (fiche VO, plaque, OCR) · **PR 5 ✅** (prise de vue guidée ; faite avant la PR 4, qui a besoin des photos stockées).
+
+PR 5, ce qui est vérifié et ce qui ne l'est pas :
+- vérifié : `doublon-de-03.jpg` signalé dès l'envoi et dans le récapitulatif (distance 0 ; paire non doublon la plus proche des photos pilotes : 23 ; seuil 12) ; vues manquantes ; vue facultative passée ; fichier illisible refusé avec un message ;
+- HEIC : converti en JPEG dans le téléphone (le serveur ne le décode pas) ;
+- **pas encore vérifié** : le classement des vues par Claude (`src/server/vision.ts`, modèle `claude-opus-5-5`, miniature 480 px, effort bas, repli automatique en cas de refus). Il faut une clé `ANTHROPIC_API_KEY` ; sans clé, la démo reprend la vue choisie par le vendeur. Test prévu sur les photos pilotes renommées au hasard dès que la clé est là.
 
 **Phase 1 — Studio**
 

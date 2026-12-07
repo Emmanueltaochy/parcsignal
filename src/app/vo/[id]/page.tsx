@@ -2,6 +2,7 @@ import Link from "next/link";
 import { db } from "@/lib/db";
 import { garageFacts, requireVehicle, vehicleFacts } from "@/server/vehicle";
 import { FIELD_LABELS, missingForGeneration } from "@/domain/vehicle/readiness";
+import { parseGarageSettings } from "@/domain/garage/settings";
 import { VehicleForm } from "./VehicleForm";
 
 export const metadata = { title: "Fiche VO · ParcSignal" };
@@ -20,6 +21,8 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
   const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId }, include: { brand: true, textTemplate: true } });
   const facts = vehicleFacts(vehicle);
   const missing = missingForGeneration(facts, garage.textTemplate?.body ?? "", garageFacts(garage));
+  const viewCount = parseGarageSettings(garage.settings).views.length;
+  const photoCount = await db.photo.count({ where: { vehicleId: vehicle.id, NOT: { storageKey: "" } } });
   const notice = plaque ? NOTICES[plaque] : undefined;
   const title = [vehicle.make, vehicle.model].filter(Boolean).join(" ") || "Fiche sans nom";
 
@@ -41,12 +44,15 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
 
       <section aria-label="Avant de continuer" className="rounded-2xl border-2 border-line bg-white p-4">
         {missing.length === 0 ? (
-          <p className="font-semibold text-moss">✓ Fiche complète. Prochaine étape : les photos (bientôt).</p>
+          <p className="font-semibold text-moss">✓ Fiche complète. Prochaine étape : les photos.</p>
         ) : (
           <p>
             <strong>À compléter :</strong> {missing.map((f) => FIELD_LABELS[f]).join(", ")}
           </p>
         )}
+        <Link href={`/vo/${vehicle.id}/photos`} className={`btn mt-3 w-full ${missing.length === 0 ? "btn-primary" : "btn-ghost"}`}>
+          Photos ({photoCount}/{viewCount})
+        </Link>
       </section>
 
       <VehicleForm
