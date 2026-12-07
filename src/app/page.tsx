@@ -1,17 +1,12 @@
-import { redirect } from "next/navigation";
-import { auth, signOut } from "@/auth";
+import Link from "next/link";
+import { signOut } from "@/auth";
+import { currentMembership } from "@/lib/session";
+import { switchGarage } from "./actions";
 import { db } from "@/lib/db";
 import { PLANS, TRIAL_PLAN, monthRange, quotaState, type PlanId } from "@/domain/billing/plans";
 
 export default async function HomePage() {
-  const session = await auth();
-  if (!session?.user?.id) redirect("/connexion");
-
-  const membership = await db.membership.findFirst({
-    where: { userId: session.user.id },
-    include: { garage: { include: { subscription: true } } },
-    orderBy: { createdAt: "asc" },
-  });
+  const { current: membership, memberships } = await currentMembership();
 
   async function logout() {
     "use server";
@@ -30,7 +25,10 @@ export default async function HomePage() {
     );
   }
 
-  const { garage } = membership;
+  const garage = await db.garage.findUniqueOrThrow({
+    where: { id: membership.garageId },
+    include: { subscription: true },
+  });
   const plan: PlanId = (garage.subscription?.plan as PlanId | undefined) ?? TRIAL_PLAN;
   const { start, end } = monthRange(new Date(), garage.timezone);
   const used = await db.vehicle.count({
@@ -49,6 +47,27 @@ export default async function HomePage() {
           <button className="min-h-14 px-2 text-base font-semibold underline">Quitter</button>
         </form>
       </header>
+
+      {memberships.length > 1 && (
+        <form action={switchGarage} className="flex gap-2">
+          <label htmlFor="garage" className="sr-only">
+            Garage
+          </label>
+          <select
+            id="garage"
+            name="garage"
+            defaultValue={garage.slug}
+            className="min-h-14 flex-1 rounded-2xl border-2 border-ink bg-white px-3 text-lg"
+          >
+            {memberships.map((m) => (
+              <option key={m.garageId} value={m.garage.slug}>
+                {m.garage.name}
+              </option>
+            ))}
+          </select>
+          <button className="min-h-14 rounded-2xl border-2 border-ink bg-white px-4 font-bold">Changer</button>
+        </form>
+      )}
 
       <section aria-label="Quota du mois" className="rounded-2xl border-2 border-line bg-white p-4">
         <p className="text-lg">
@@ -70,6 +89,12 @@ export default async function HomePage() {
         <h2 className="text-xl font-bold">Mon parc</h2>
         <p className="mt-2 text-ink/70">Aucun VO pour l’instant.</p>
       </section>
+
+      {membership.role === "OWNER" && (
+        <Link href="/reglages" className="btn-ghost">
+          ⚙️ Réglages du garage
+        </Link>
+      )}
     </main>
   );
 }

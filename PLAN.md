@@ -278,6 +278,8 @@ Kits « prêt à copier » uniquement, aucune automatisation du site (CGU). Titr
 
 ## 9. Phasage en PR
 
+Avancement : **PR 1 ✅** (squelette) · **PR 2 ✅** (réglages garage, moteur de texte et règles).
+
 **Phase 1 — Studio**
 
 | PR | Contenu | Tests |

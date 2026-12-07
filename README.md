@@ -66,7 +66,7 @@ Le bandeau vert en haut liste les services simulés. Chaque service passe en ré
 ```
 prisma/            schéma, migrations, seed
 src/app/           écrans (Next.js App Router)
-src/domain/        logique métier testée (formules et quotas, réglages garage…)
+src/domain/        logique métier testée (formules et quotas, réglages garage, texte d’annonce et règles…)
 src/lib/           configuration, base, file de tâches
 src/worker/        tâches de fond (rendus, vidéo, publications)
 tests/e2e/         parcours mobiles Playwright
