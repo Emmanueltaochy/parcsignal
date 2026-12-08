@@ -1,0 +1,44 @@
+name: Image Docker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main", "claude/lucid-lovelace-f148yi"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ghcr.io/emmanueltaochy/parcsignal:latest
+            ghcr.io/emmanueltaochy/parcsignal:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Démarrage de l'image (sonde de santé)
+        run: |
+          docker network create t
+          docker run -d --name db --network t -e POSTGRES_USER=parcsignal -e POSTGRES_PASSWORD=p -e POSTGRES_DB=parcsignal postgres:16-alpine
+          sleep 8
+          docker run -d --name app --network t -p 3000:3000 -e DATABASE_URL=postgresql://parcsignal:p@db:5432/parcsignal \
+            -e AUTH_SECRET=ci-only -e APP_URL=http://localhost:3000 ghcr.io/emmanueltaochy/parcsignal:${{ github.sha }}
+          for i in $(seq 1 30); do curl -fs localhost:3000/api/sante && exit 0; sleep 3; done
+          docker logs app; exit 1
+      - name: Chromium et ffmpeg présents
+        run: |
+          docker run --rm --entrypoint sh ghcr.io/emmanueltaochy/parcsignal:${{ github.sha }} -c \
+            "ffmpeg -version | head -1 && node -e \"require('playwright').chromium.launch({args:['--no-sandbox']}).then(b=>b.close()).then(()=>console.log('chromium ok'))\""

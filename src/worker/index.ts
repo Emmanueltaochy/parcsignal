@@ -20,7 +20,7 @@ async function main() {
       if (!handler) throw new Error(`Tâche inconnue : ${job.name}`);
       return handler(job.data);
     },
-    { connection: { url: env.REDIS_URL }, concurrency: 2 },
+    { connection: { url: env.REDIS_URL }, concurrency: Math.max(1, Number(process.env.WORKER_CONCURRENCY) || 2) },
   );
   worker.on("failed", (job, err) => console.error(`[worker] ${job?.name} ${job?.id} en échec :`, err.message));
   console.info("[worker] prêt");
