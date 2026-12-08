@@ -12,7 +12,7 @@ describe("resolveServices", () => {
   });
 
   it("active un service dès que sa clé est présente", () => {
-    const s = resolveServices(parseEnv({ APIPLAQUE_TOKEN: "x", PHOTOROOM_API_KEY: "y" }));
+    const s = resolveServices(parseEnv({ IMMATAPI_USERNAME: "x", PHOTOROOM_API_KEY: "y" }));
     expect(s.plate).toBe("live");
     expect(s.backgroundRemoval).toBe("live");
     expect(s.ai).toBe("demo");

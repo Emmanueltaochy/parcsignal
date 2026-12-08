@@ -1,0 +1,32 @@
+<Vehicle xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://regcheck.org.uk">
+<vehicleJson>{ "Description": "RENAULT CLIO 5", "RegistrationYear": "2022", "CarMake": { "CurrentTextValue": "RENAULT" }, "CarModel": { "CurrentTextValue": "CLIO 5" }, "EngineSize": { "CurrentTextValue": "5" }, "FuelType": { "CurrentTextValue": "ESSENCE" }, "MakeDescription": { "CurrentTextValue": "RENAULT" }, "ModelDescription": { "CurrentTextValue": "CLIO 5" }, "Immobiliser": { "CurrentTextValue": "" }, "IndicativeValue": { "CurrentTextValue": 0 }, "DriverSide": { "CurrentTextValue": "" }, "BodyStyle": { "CurrentTextValue": "BERLINE" }, "RegistrationDate": "2022-09-30", "ImageUrl": "http://immatriculationapi.com/image.aspx/@UkVOQVVMVCBDTElPIDU=", "ExtendedData": { "anneeSortie": "2022", "boiteDeVitesse": "M 6", "carburantVersion": "E", "carrosserieVersion": "", "classeSra": "", "libVersion": "1.0i - 12V TURBO TCE 90", "libelleModele": "CLIO 5", "marque": "", "modele": "", "produit": "", "puissance": "5", "version": "1.0i - 12V TURBO TCE 90", "cleCarrosserie": "", "groupeSra": "", "nbPlace": "5", "datePremiereMiseCirculation": "30092022", "questionBatterie": "", "electrique": "", "genre": "VP", "typeVehicule": "", "numSerieMoteur": "VF1RJA00769589545", "valeurANeufSRA": "", "niveauRisqueVol": "", "protectionConstructeur": "", "puissanceDyn": "67", "segmentVeh": "", "KtypeId": "141968", "EngineCC": "999", "Co2": "117", "Cylinders": "3", "CNIT": "M10RENVPE43T293" } }</vehicleJson>
+<vehicleData>
+<Description>RENAULT CLIO 5</Description>
+<RegistrationYear>2022</RegistrationYear>
+<CarMake>
+<CurrentTextValue>RENAULT</CurrentTextValue>
+</CarMake>
+<CarModel>CLIO 5</CarModel>
+<BodyStyle>
+<CurrentTextValue>BERLINE</CurrentTextValue>
+</BodyStyle>
+<EngineSize>
+<CurrentTextValue>5</CurrentTextValue>
+</EngineSize>
+<NumberOfDoors>
+<CurrentValue>5</CurrentValue>
+</NumberOfDoors>
+<Transmission>
+<CurrentValue>M 6</CurrentValue>
+</Transmission>
+<FuelType>
+<CurrentTextValue>ESSENCE</CurrentTextValue>
+</FuelType>
+<Immobiliser>
+<CurrentTextValue/>
+</Immobiliser>
+<NumberOfSeats>
+<CurrentValue>5</CurrentValue>
+</NumberOfSeats>
+</vehicleData>
+</Vehicle>

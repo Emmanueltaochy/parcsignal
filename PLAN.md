@@ -8,7 +8,7 @@
 | Sujet | Décision |
 |---|---|
 | 4 écarts au brief (Playwright seul, texte hybride, doublons par empreinte, appareil photo natif) | **Validés** |
-| Fournisseur de plaque | Test gratuit des plaques réunionnaises d'abord (GJ-320-WM, GJ-924-TJ), puis apiplaqueimmatriculation.com, pack 59 € HT/mois pour 800 requêtes. Clé : **à fournir** |
+| Fournisseur de plaque | **ImmatriculationAPI (regcheck.org.uk), à l'usage : 0,20 € la consultation**, crédits par blocs de 100. Testé le 8 décembre 2026 sur GJ-924-TJ, GJ-320-WM, GJ-614-WM : les trois reconnues. apiplaqueimmatriculation.com (59 € HT/800) reste en secours facultatif. Rentable au-delà de ~295 consultations par mois seulement. Username du compte dans `IMMATAPI_USERNAME` (serveur) |
 | Quota | Une fiche compte **dès que ses supports sont générés** (pas à la création). Une fiche abandonnée avant génération ne compte pas |
 | Carrousel 4:5 | **Fond flou** par défaut (photo entière, jamais de voiture coupée) ; recadrage possible à la vérification |
 | Meta | App créée au nom de **Taochy** ; garages pilotes déclarés **testeurs** en attendant la revue |
@@ -333,7 +333,7 @@ PR 5, ce qui est vérifié et ce qui ne l'est pas :
 | Caméra PWA iOS limitée | Qualité photo | Appareil photo natif via `<input capture>` |
 | TVA DOM mal gérée par Stripe Tax | Factures fausses | Taux manuels par région |
 | Photos et VIN envoyés à un LLM hors UE | RGPD | Envoyer des images réduites, jamais le VIN au LLM sauf besoin ; DPA Anthropic ; mention dans la politique de confidentialité ; registre des traitements |
-| Coût API plaque si volume faible (forfaits mensuels) | Marge des premiers mois | Cache des plaques, pack d'entrée à 59 €/mois, suivi dans le tableau des coûts |
+| Coût API plaque si volume faible | Marge des premiers mois | Paiement à l'usage (0,20 €), cache 180 jours, suivi dans le tableau des coûts |
 
 ---
 

@@ -1,0 +1,32 @@
+<Vehicle xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://regcheck.org.uk">
+<vehicleJson>{ "Description": "HYUNDAI I 10 - 3", "RegistrationYear": "2022", "CarMake": { "CurrentTextValue": "HYUNDAI" }, "CarModel": { "CurrentTextValue": "I 10 - 3" }, "EngineSize": { "CurrentTextValue": "4" }, "FuelType": { "CurrentTextValue": "ESSENCE" }, "MakeDescription": { "CurrentTextValue": "HYUNDAI" }, "ModelDescription": { "CurrentTextValue": "I 10 - 3" }, "Immobiliser": { "CurrentTextValue": "" }, "IndicativeValue": { "CurrentTextValue": 0 }, "DriverSide": { "CurrentTextValue": "" }, "BodyStyle": { "CurrentTextValue": "BERLINE" }, "RegistrationDate": "2022-10-05", "ImageUrl": "http://immatriculationapi.com/image.aspx/@SFlVTkRBSSBJIDEwIC0gMw==", "ExtendedData": { "anneeSortie": "2022", "boiteDeVitesse": "M 5", "carburantVersion": "E", "carrosserieVersion": "", "classeSra": "", "libVersion": "1.0 67 EDITION 1", "libelleModele": "I 10 - 3", "marque": "", "modele": "", "produit": "", "puissance": "4", "version": "1.0 67 EDITION 1", "cleCarrosserie": "", "groupeSra": "", "nbPlace": "5", "datePremiereMiseCirculation": "05102022", "questionBatterie": "", "electrique": "", "genre": "VP", "typeVehicule": "", "numSerieMoteur": "NLHDN51AANZ142679", "valeurANeufSRA": "", "niveauRisqueVol": "", "protectionConstructeur": "", "puissanceDyn": "49", "segmentVeh": "", "KtypeId": "139021", "EngineCC": "998", "Co2": "118", "Cylinders": "3", "CNIT": "M10HMCVP004G270" } }</vehicleJson>
+<vehicleData>
+<Description>HYUNDAI I 10 - 3</Description>
+<RegistrationYear>2022</RegistrationYear>
+<CarMake>
+<CurrentTextValue>HYUNDAI</CurrentTextValue>
+</CarMake>
+<CarModel>I 10 - 3</CarModel>
+<BodyStyle>
+<CurrentTextValue>BERLINE</CurrentTextValue>
+</BodyStyle>
+<EngineSize>
+<CurrentTextValue>4</CurrentTextValue>
+</EngineSize>
+<NumberOfDoors>
+<CurrentValue>5</CurrentValue>
+</NumberOfDoors>
+<Transmission>
+<CurrentValue>M 5</CurrentValue>
+</Transmission>
+<FuelType>
+<CurrentTextValue>ESSENCE</CurrentTextValue>
+</FuelType>
+<Immobiliser>
+<CurrentTextValue/>
+</Immobiliser>
+<NumberOfSeats>
+<CurrentValue>5</CurrentValue>
+</NumberOfSeats>
+</vehicleData>
+</Vehicle>

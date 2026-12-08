@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { env, services } from "@/lib/env";
 import { APIPLAQUE_NAME, ApiPlaqueProvider, normalizeApiPlaque } from "@/domain/plate/apiplaque";
+import { IMMATAPI_NAME, ImmatApiProvider, normalizeImmatApi } from "@/domain/plate/immatapi";
 import { FakePlateProvider, normalizeDemo } from "@/domain/plate/fake";
 import {
   CachedPlateProvider,
@@ -25,15 +26,17 @@ const prismaCache: PlateCacheStore = {
 let provider: PlateProvider | undefined;
 
 /**
- * Fournisseur principal + secours + cache. Seul apiplaqueimmatriculation.com est branché :
- * le fournisseur de secours s'ajoute dans la liste quand sa clé et son format de réponse sont vérifiés.
+ * Fournisseurs essayés dans l'ordre, derrière le cache : ImmatriculationAPI (à l'usage) d'abord,
+ * puis apiplaqueimmatriculation.com si son jeton est renseigné. Sans aucune clé : démo.
  */
 export function plateProvider(): PlateProvider {
   if (provider) return provider;
   const chain: PlateProvider[] = [];
+  if (services.plate === "live" && env.IMMATAPI_USERNAME) chain.push(new ImmatApiProvider(env.IMMATAPI_USERNAME));
   if (services.plate === "live" && env.APIPLAQUE_TOKEN) chain.push(new ApiPlaqueProvider(env.APIPLAQUE_TOKEN));
   if (chain.length === 0) chain.push(new FakePlateProvider());
   provider = new CachedPlateProvider(new FallbackPlateProvider(chain), prismaCache, {
+    [IMMATAPI_NAME]: normalizeImmatApi,
     [APIPLAQUE_NAME]: normalizeApiPlaque,
     demo: normalizeDemo,
   });

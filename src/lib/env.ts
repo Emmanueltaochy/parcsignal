@@ -22,8 +22,8 @@ const schema = z.object({
   S3_BUCKET: optional,
   S3_ACCESS_KEY_ID: optional,
   S3_SECRET_ACCESS_KEY: optional,
+  IMMATAPI_USERNAME: optional,
   APIPLAQUE_TOKEN: optional,
-  RAPIDAPI_KEY: optional,
   PHOTOROOM_API_KEY: optional,
   ANTHROPIC_API_KEY: optional,
   META_APP_ID: optional,
@@ -63,7 +63,7 @@ export function resolveServices(env: Env): Services {
   const forceDemo = env.DEMO_MODE === "true" || env.DEMO_MODE === "1";
   const mode = (configured: boolean): ServiceMode => (!forceDemo && configured ? "live" : "demo");
   return {
-    plate: mode(Boolean(env.APIPLAQUE_TOKEN || env.RAPIDAPI_KEY)),
+    plate: mode(Boolean(env.IMMATAPI_USERNAME || env.APIPLAQUE_TOKEN)),
     backgroundRemoval: mode(Boolean(env.PHOTOROOM_API_KEY)),
     ai: mode(Boolean(env.ANTHROPIC_API_KEY)),
     storage: mode(Boolean(env.S3_BUCKET && env.S3_ACCESS_KEY_ID && env.S3_SECRET_ACCESS_KEY)),

@@ -16,15 +16,18 @@ const STYLED_MODELS: Record<string, string> = {
   "T-CROSS": "T-CROSS",
 };
 
-/** Suffixes de génération ajoutés par les bases SIV : « CLIO 5 », « I10 III », « 208 II ». */
-const GENERATION = /\s+(?:[IVX]{1,4}|[2-9])$/;
+/** Suffixes de génération ajoutés par les bases SIV : « CLIO 5 », « I10 III », « 208 II », « I 10 - 3 ». */
+const GENERATION = /\s+(?:-\s+)?(?:[IVX]{1,4}|[2-9])$/;
 
 export function cleanModel(raw: string | undefined): string | undefined {
   if (!raw) return undefined;
   let m = raw.trim().toUpperCase();
   // Un modèle purement numérique (208, 3008) garde son nom ; seule une génération séparée par un espace est retirée.
-  if (GENERATION.test(m) && m.replace(GENERATION, "").length > 0) m = m.replace(GENERATION, "");
-  return STYLED_MODELS[m] ?? m;
+  // « DS 3 » ou « C 3 » ne perdent pas leur chiffre : il reste au moins trois caractères.
+  if (GENERATION.test(m) && m.replace(GENERATION, "").length > 2) m = m.replace(GENERATION, "");
+  // « I 10 » → « i10 » : seulement pour les modèles connus, « DS 3 » garde son espace.
+  const compact = m.replace(/\s+/g, "");
+  return STYLED_MODELS[m] ?? STYLED_MODELS[compact] ?? m;
 }
 
 /** Sigles moteur à la casse du constructeur. */

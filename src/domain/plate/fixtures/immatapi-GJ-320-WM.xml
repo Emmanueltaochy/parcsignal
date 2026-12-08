@@ -1,0 +1,32 @@
+<Vehicle xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://regcheck.org.uk">
+<vehicleJson>{ "Description": "HYUNDAI I10", "RegistrationYear": "2022", "CarMake": { "CurrentTextValue": "HYUNDAI" }, "CarModel": { "CurrentTextValue": "I10" }, "EngineSize": { "CurrentTextValue": "4" }, "FuelType": { "CurrentTextValue": "Essence" }, "MakeDescription": { "CurrentTextValue": "HYUNDAI" }, "ModelDescription": { "CurrentTextValue": "I10" }, "Immobiliser": { "CurrentTextValue": "" }, "IndicativeValue": { "CurrentTextValue": 0 }, "DriverSide": { "CurrentTextValue": "" }, "BodyStyle": { "CurrentTextValue": "" }, "RegistrationDate": "2022-10-05", "ImageUrl": "http://immatriculationapi.com/image.aspx/@SFlVTkRBSSBJMTA=", "ExtendedData": { "anneeSortie": "2022", "boiteDeVitesse": "", "carburantVersion": "E", "carrosserieVersion": "", "classeSra": "", "libVersion": "III 1.0 MPi", "libelleModele": "I10", "marque": "HYUNDAI", "modele": "I10", "produit": "", "puissance": "4", "version": "III 1.0 MPi", "cleCarrosserie": "", "groupeSra": "", "nbPlace": "", "datePremiereMiseCirculation": "05102022", "questionBatterie": "", "electrique": "", "genre": "VP", "typeVehicule": "", "numSerieMoteur": "NLHDN51AANZ141986", "valeurANeufSRA": "", "niveauRisqueVol": "", "protectionConstructeur": "", "puissanceDyn": "49", "segmentVeh": "", "KtypeId": "139021", "EngineCC": "", "Co2": "118", "Cylinders": "3", "CNIT": "" } }</vehicleJson>
+<vehicleData>
+<Description>HYUNDAI I10</Description>
+<RegistrationYear>2022</RegistrationYear>
+<CarMake>
+<CurrentTextValue>HYUNDAI</CurrentTextValue>
+</CarMake>
+<CarModel>I10</CarModel>
+<BodyStyle>
+<CurrentTextValue>0</CurrentTextValue>
+</BodyStyle>
+<EngineSize>
+<CurrentTextValue>4</CurrentTextValue>
+</EngineSize>
+<NumberOfDoors>
+<CurrentValue/>
+</NumberOfDoors>
+<Transmission>
+<CurrentValue/>
+</Transmission>
+<FuelType>
+<CurrentTextValue>Essence</CurrentTextValue>
+</FuelType>
+<Immobiliser>
+<CurrentTextValue/>
+</Immobiliser>
+<NumberOfSeats>
+<CurrentValue/>
+</NumberOfSeats>
+</vehicleData>
+</Vehicle>
