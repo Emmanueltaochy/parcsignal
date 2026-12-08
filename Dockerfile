@@ -17,7 +17,8 @@ RUN npm ci --no-audit --no-fund \
  && rm -rf /var/lib/apt/lists/* /root/.npm
 
 COPY . .
-RUN npm run build
+# Adresse factice : le client Prisma est créé au chargement, aucune requête n'est faite au build.
+RUN DATABASE_URL=postgresql://build:build@localhost:5432/build npm run build
 
 ENV NODE_ENV=production \
     PORT=3000 \
