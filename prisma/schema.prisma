@@ -100,6 +100,7 @@ model Garage {
   costEvents         CostEvent[]
   auditLogs          AuditLog[]
   leads              Lead[]
+  sitePages          SitePage[]
 }
 
 model Membership {
@@ -475,4 +476,22 @@ model Lead {
 
   @@index([garageId, createdAt])
   @@index([vehicleId, kind])
+}
+
+/// Page personnalisée du site vitrine, faite de blocs déjà dessinés (voir src/domain/site/blocks.ts).
+/// La page « accueil » ajoute ses blocs sous le stock de la page d'accueil.
+model SitePage {
+  id          String   @id @default(cuid())
+  garageId    String
+  garage      Garage   @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  slug        String
+  title       String
+  description String?
+  published   Boolean  @default(false)
+  position    Int      @default(0)
+  blocks      Json
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([garageId, slug])
 }

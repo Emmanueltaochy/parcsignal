@@ -8,7 +8,7 @@ import { siteState, siteTheme, type SiteState } from "@/domain/site/site";
 import type { LeadKind } from "@/generated/prisma/client";
 
 /** Liens publics : valables une semaine, renouvelés à chaque affichage de la page. */
-const PUBLIC_TTL = 7 * 24 * 3600;
+export const PUBLIC_TTL = 7 * 24 * 3600;
 
 export const loadSiteGarage = cache(async (slug: string) => {
   const garage = await db.garage.findUnique({ where: { slug }, include: { brand: true } });

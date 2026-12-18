@@ -11,8 +11,9 @@ import { STATE_BADGE, VehicleCard } from "@/components/site/VehicleCard";
 import { TrackedLink } from "@/components/site/Track";
 import { MapIcon, PhoneIcon, WhatsAppIcon } from "@/components/site/Icons";
 import { LeadForm } from "./LeadForm";
+import { CustomPage, customPageMetadata } from "./CustomPage";
 
-type Props = { params: Promise<{ garage: string; vo: string }> };
+type Props = { params: Promise<{ garage: string; vo: string }>; searchParams: Promise<{ apercu?: string }> };
 
 async function load(p: Props["params"]) {
   const { garage: slug, vo } = await p;
@@ -26,7 +27,10 @@ const title = (v: { make: string; model: string; engine: string | null; year: nu
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const r = await load(params);
-  if (!r) return { title: "Véhicule introuvable" };
+  if (!r) {
+    const { garage, vo } = await params;
+    return (await customPageMetadata(garage, vo)) ?? { title: "Page introuvable" };
+  }
   const { site, data } = r;
   const v = data.vehicle;
   const price = v.priceCents != null ? ` – ${formatPriceEur(v.priceCents)} €` : "";
@@ -42,9 +46,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function SiteVehicle({ params }: Props) {
+export default async function SiteVehicle({ params, searchParams }: Props) {
   const r = await load(params);
-  if (!r) notFound();
+  if (!r) {
+    // Pas un VO : peut-être une page du garage (« /site/nad-autos/financement »).
+    const { garage, vo } = await params;
+    const page = await CustomPage({ garageSlug: garage, pageSlug: vo, preview: (await searchParams).apercu === "1" });
+    if (page) return page;
+    notFound();
+  }
   const { site, data, vo } = r;
   const { garage, mentions } = site;
   const v = data.vehicle;

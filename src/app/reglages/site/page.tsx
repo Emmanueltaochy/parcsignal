@@ -22,6 +22,9 @@ export default async function SiteSettingsPage({ searchParams }: { searchParams:
       <a href={sitePath(garage.slug)} target="_blank" rel="noopener" className="btn btn-accent">
         Voir mon site
       </a>
+      <Link href="/reglages/site/pages" className="btn btn-ghost">
+        Pages du site (présentation, financement, contact…)
+      </Link>
       {ok && <p role="status" className="rounded-2xl bg-lime p-4 font-semibold">✓ Enregistré.</p>}
       {erreur && (
         <p role="alert" className="rounded-2xl bg-alert p-4 font-semibold text-white">

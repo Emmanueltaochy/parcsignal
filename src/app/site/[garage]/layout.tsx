@@ -11,6 +11,7 @@ import { loadSiteGarage } from "@/server/site";
 import { directionsHref, sitePath, telHref } from "@/domain/site/site";
 import { PhoneIcon } from "@/components/site/Icons";
 import { TrackedLink } from "@/components/site/Track";
+import { loadNavPages } from "@/server/sitePages";
 
 const FONTS: Record<string, string> = {
   Montserrat: '"Montserrat", system-ui, sans-serif',
@@ -24,6 +25,7 @@ export default async function SiteLayout({ children, params }: { children: React
   if (!site) notFound();
   const { garage, theme, fonts, logoUrl } = site;
   const tel = telHref(garage.phone, garage.country);
+  const pages = await loadNavPages(garage.id);
   const style = {
     "--site-primary": theme.primary,
     "--site-on-primary": theme.onPrimary,
@@ -58,6 +60,18 @@ export default async function SiteLayout({ children, params }: { children: React
             )}
           </div>
         </div>
+        {pages.length > 0 && (
+          <nav aria-label="Pages du site" className="site-gallery mx-auto flex max-w-6xl gap-1 px-2 pb-2 md:px-4">
+            <Link href={`${sitePath(garage.slug)}#stock`} className="flex min-h-11 shrink-0 items-center rounded-full px-4 font-semibold hover:bg-black/5">
+              Stock
+            </Link>
+            {pages.map((p) => (
+              <Link key={p.slug} href={`${sitePath(garage.slug)}/${p.slug}`} className="flex min-h-11 shrink-0 items-center rounded-full px-4 font-semibold hover:bg-black/5">
+                {p.title}
+              </Link>
+            ))}
+          </nav>
+        )}
       </header>
       {children}
       <footer className="mt-12 bg-[var(--site-dark)] px-4 py-10 text-white">

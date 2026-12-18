@@ -56,3 +56,33 @@ test("site du garage : mise en ligne au choix, fiche publique, demande de rappel
   await page.goto("/prospects");
   await expect(page.getByText("Client E2E")).toBeVisible();
 });
+
+test("pages du site : modèle, texte, photo, mise en ligne et menu", async ({ page }) => {
+  await resetDemoVehicles();
+  await login(page);
+  await page.goto("/reglages/site");
+  await page.getByRole("link", { name: /Pages du site/ }).click();
+  await page.getByRole("button", { name: /^Le garage/ }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Le garage" })).toBeVisible();
+
+  // Hors ligne : le public ne la voit pas.
+  const res = await page.request.get("/site/nad-autos/le-garage", { headers: { cookie: "" } });
+  expect(res.status()).toBe(404);
+
+  const hero = page.locator("ol > li").filter({ hasText: "Grande photo d’ouverture" });
+  await hero.locator("summary").click();
+  await hero.getByLabel("Titre", { exact: true }).fill("Nad Autos, la passion de l’auto");
+  await hero.getByLabel("Photo : choisir une image").setInputFiles("samples/nadautos/clio/02-avant-droit.jpg");
+  await hero.getByRole("button", { name: "Enregistrer ce bloc" }).click();
+  await hero.locator("summary").click();
+  await expect(hero.locator("img")).toBeVisible();
+
+  await page.getByLabel("En ligne").check();
+  await page.getByRole("button", { name: "Enregistrer la page" }).click();
+  await expect(page.getByText("✓ Enregistré.")).toBeVisible();
+
+  await page.goto("/site/nad-autos");
+  await page.getByRole("navigation", { name: "Pages du site" }).getByRole("link", { name: "Le garage" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Nad Autos, la passion de l’auto" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Un garage de proximité" })).toBeVisible();
+});

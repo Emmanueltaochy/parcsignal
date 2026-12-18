@@ -31,6 +31,9 @@ export async function resetDemoVehicles() {
   await client.connect();
   try {
     await client.query(
+      `DELETE FROM "SitePage" WHERE "garageId" IN (SELECT id FROM "Garage" WHERE slug IN ('nad-autos', 'pop-car'))`,
+    );
+    await client.query(
       `DELETE FROM "Lead" WHERE "garageId" IN (SELECT id FROM "Garage" WHERE slug IN ('nad-autos', 'pop-car'))`,
     );
     await client.query(
