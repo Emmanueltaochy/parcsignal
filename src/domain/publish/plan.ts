@@ -27,11 +27,18 @@ export function formatReunion(d: Date): string {
  * Canaux et horaires : publication principale à l'heure choisie, story quelques minutes après
  * (elle renvoie au carrousel). Seuls les réseaux activés par le garage.
  */
-export function planPublications(settings: Pick<GarageSettings, "channels" | "storyDelayMinutes">, at: Date): { channel: Channel; scheduledAt: Date }[] {
+export function planPublications(
+  settings: Pick<GarageSettings, "channels" | "storyDelayMinutes">,
+  at: Date,
+  /** Réseaux cochés par le vendeur pour ce VO (par défaut : tous ceux du garage). */
+  only: { instagram: boolean; facebook: boolean } = { instagram: true, facebook: true },
+): { channel: Channel; scheduledAt: Date }[] {
   const story = new Date(at.getTime() + settings.storyDelayMinutes * 60_000);
   const out: { channel: Channel; scheduledAt: Date }[] = [];
-  if (settings.channels.instagram) out.push({ channel: "INSTAGRAM_FEED", scheduledAt: at }, { channel: "INSTAGRAM_STORY", scheduledAt: story });
-  if (settings.channels.facebook) out.push({ channel: "FACEBOOK_FEED", scheduledAt: at }, { channel: "FACEBOOK_STORY", scheduledAt: story });
+  const instagram = settings.channels.instagram && only.instagram;
+  const facebook = settings.channels.facebook && only.facebook;
+  if (instagram) out.push({ channel: "INSTAGRAM_FEED", scheduledAt: at }, { channel: "INSTAGRAM_STORY", scheduledAt: story });
+  if (facebook) out.push({ channel: "FACEBOOK_FEED", scheduledAt: at }, { channel: "FACEBOOK_STORY", scheduledAt: story });
   return out;
 }
 

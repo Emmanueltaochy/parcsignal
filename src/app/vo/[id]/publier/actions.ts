@@ -13,7 +13,9 @@ export async function publishAction(vehicleId: string, form: FormData) {
   const { userId, vehicle } = await requireVehicle(vehicleId);
   const when = form.get("quand") === "programmer" ? parseReunionLocal(String(form.get("date") ?? "")) : new Date();
   if (!when) redirect(`${path(vehicle.id)}?erreur=date`);
-  const res = await schedulePublications(vehicle.id, when);
+  const only = { instagram: form.get("instagram") === "on", facebook: form.get("facebook") === "on" };
+  if (!only.instagram && !only.facebook) redirect(`${path(vehicle.id)}?erreur=aucun-reseau`);
+  const res = await schedulePublications(vehicle.id, when, new Date(), only);
   if ("error" in res) redirect(`${path(vehicle.id)}?erreur=${res.error}`);
   await db.auditLog.create({
     data: { garageId: vehicle.garageId, userId, action: "publication.scheduled", entity: "Vehicle", entityId: vehicle.id, data: { at: when.toISOString(), count: res.count } },
@@ -47,4 +49,17 @@ export async function boostAction(vehicleId: string, publicationId: string, form
   if ("error" in res) redirect(`${path(vehicle.id)}?erreur=boost-${res.error}`);
   await db.auditLog.create({ data: { garageId: vehicle.garageId, userId, action: "boost.created", entity: "Publication", entityId: publicationId, data: Object.fromEntries(form) as Record<string, string> } });
   redirect(`${path(vehicle.id)}?boost=1`);
+}
+
+/** Mettre en ligne ou retirer le VO du site vitrine du garage. Rien ne part sans validation. */
+export async function siteAction(vehicleId: string, on: boolean) {
+  const { userId, vehicle } = await requireVehicle(vehicleId);
+  if (on && !vehicle.validatedAt) redirect(`${path(vehicle.id)}?erreur=pas-valide`);
+  await db.vehicle.update({
+    where: { id: vehicle.id },
+    data: { onSite: on, ...(on && !vehicle.onSiteSince ? { onSiteSince: new Date() } : {}), ...(on && vehicle.status === "READY" ? { status: "PUBLISHED" } : {}) },
+  });
+  await db.auditLog.create({ data: { garageId: vehicle.garageId, userId, action: on ? "site.published" : "site.removed", entity: "Vehicle", entityId: vehicle.id } });
+  revalidatePath(path(vehicle.id));
+  redirect(`${path(vehicle.id)}?${on ? "site=1" : "site=0"}`);
 }

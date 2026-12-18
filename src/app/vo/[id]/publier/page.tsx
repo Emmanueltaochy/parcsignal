@@ -8,13 +8,15 @@ import { can } from "@/domain/billing/access";
 import { parseGarageSettings } from "@/domain/garage/settings";
 import { CHANNEL_LABELS, formatReunion } from "@/domain/publish/plan";
 import { AutoRefresh } from "../studio/AutoRefresh";
-import { boostAction, cancelAction, publishAction, retryAction } from "./actions";
+import { boostAction, cancelAction, publishAction, retryAction, siteAction } from "./actions";
+import { siteState, vehicleSitePath } from "@/domain/site/site";
 import { BOOST_DEFAULTS } from "@/domain/ads/boost";
 
 export const metadata = { title: "Publier · ParcSignal" };
 
 const ERRORS: Record<string, string> = {
   "pas-valide": "Validez d’abord les supports (« Tout est bon ✓ »).",
+  "aucun-reseau": "Cochez au moins un réseau.",
   "pas-connecte": "Facebook n’est pas connecté.",
   "aucun-canal": "Aucun réseau activé pour ce garage : utilisez les téléchargements.",
   "instagram-absent": "Aucun compte Instagram professionnel n’est relié à la page Facebook.",
@@ -43,9 +45,9 @@ function timing(pubs: { status: string; scheduledAt: Date }[]) {
   };
 }
 
-export default async function PublishPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erreur?: string; boost?: string }> }) {
+export default async function PublishPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erreur?: string; boost?: string; site?: string }> }) {
   const { id } = await params;
-  const { ok, erreur, boost } = await searchParams;
+  const { ok, erreur, boost, site } = await searchParams;
   const { vehicle, membership } = await requireVehicle(id);
   const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId } });
   const settings = parseGarageSettings(garage.settings);
@@ -59,6 +61,8 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
   });
   const { active, minDate } = timing(pubs);
   const networks = [settings.channels.instagram && "Instagram", settings.channels.facebook && "Facebook"].filter(Boolean).join(" et ");
+  const siteLive = garage.siteEnabled && siteState(vehicle, new Date()) !== null;
+  const sitePath = vehicleSitePath(garage.slug, vehicle);
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-5 px-5 py-6">
@@ -80,6 +84,44 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
       )}
       {boost && <p role="status" className="rounded-2xl bg-lime p-4 font-semibold">✓ Boost lancé{services.meta !== "live" ? " (simulé)" : ""}.</p>}
       {ok && <p role="status" className="rounded-2xl bg-lime p-4 font-semibold">✓ C’est parti. Suivez l’état ci-dessous.</p>}
+      {site === "1" && <p role="status" className="rounded-2xl bg-lime p-4 font-semibold">✓ En ligne sur votre site.</p>}
+
+      <section aria-label="Où publier" className="flex flex-col gap-3">
+        <h2 className="text-xl font-bold">Où publier ce VO ?</h2>
+        <div className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-white p-4">
+          <div className="flex items-center justify-between gap-3">
+            <span className="font-semibold">Site du garage</span>
+            <span className={siteLive ? "font-bold text-moss" : "text-moss"}>{siteLive ? "✓ En ligne" : vehicle.onSite ? "Masqué" : "Pas en ligne"}</span>
+          </div>
+          {!garage.siteEnabled ? (
+            <p className="text-sm text-moss">Le site du garage est désactivé dans les réglages.</p>
+          ) : !vehicle.validatedAt ? (
+            <p className="text-sm text-moss">Disponible après la validation des supports.</p>
+          ) : vehicle.onSite ? (
+            <div className="grid grid-cols-2 gap-2">
+              <a href={sitePath} target="_blank" rel="noopener" className="btn btn-ghost">
+                Voir la fiche
+              </a>
+              <form action={siteAction.bind(null, vehicle.id, false)}>
+                <button className="btn btn-ghost">Retirer du site</button>
+              </form>
+            </div>
+          ) : (
+            <form action={siteAction.bind(null, vehicle.id, true)}>
+              <button className="btn btn-primary">Mettre en ligne sur le site</button>
+            </form>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <Link href={`/vo/${vehicle.id}/kits?canal=leboncoin`} className="btn btn-ghost">
+            Leboncoin (à copier)
+          </Link>
+          <Link href={`/vo/${vehicle.id}/kits?canal=marketplace`} className="btn btn-ghost">
+            Marketplace (à copier)
+          </Link>
+        </div>
+        <h3 className="text-lg font-bold">Réseaux sociaux</h3>
+      </section>
 
       {!vehicle.validatedAt ? (
         <p className="rounded-2xl border-2 border-line bg-white p-4">
@@ -113,7 +155,17 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
         </p>
       ) : (
         <form action={publishAction.bind(null, vehicle.id)} className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-white p-4">
-          <p className="font-semibold">Sur {networks} : carrousel, puis story {settings.storyDelayMinutes} min après.</p>
+          <p className="font-semibold">Carrousel, puis story {settings.storyDelayMinutes} min après, sur :</p>
+          {settings.channels.instagram && (
+            <label className="flex min-h-12 items-center gap-3">
+              <input type="checkbox" name="instagram" defaultChecked className="h-6 w-6" /> Instagram
+            </label>
+          )}
+          {settings.channels.facebook && (
+            <label className="flex min-h-12 items-center gap-3">
+              <input type="checkbox" name="facebook" defaultChecked className="h-6 w-6" /> Page Facebook
+            </label>
+          )}
           <label className="flex min-h-12 items-center gap-3">
             <input type="radio" name="quand" value="maintenant" defaultChecked className="h-6 w-6" /> Maintenant
           </label>

@@ -75,6 +75,12 @@ model Garage {
   accessDirections String?
   wazeQuery        String?
   phone            String?
+  /// Numéro WhatsApp du garage (format international, ex. 262692123456), pour le site vitrine.
+  whatsapp         String?
+  /// Adresse qui reçoit les demandes du site vitrine.
+  publicEmail      String?
+  /// Site vitrine en ligne (désactivable par le propriétaire).
+  siteEnabled      Boolean  @default(true)
   slogan           String?
   openingHours     String[] // une ligne par période, telle qu'affichée
   openingHoursShort String?
@@ -93,6 +99,7 @@ model Garage {
   subscription       Subscription?
   costEvents         CostEvent[]
   auditLogs          AuditLog[]
+  leads              Lead[]
 }
 
 model Membership {
@@ -183,6 +190,12 @@ model Vehicle {
   validatedAt       DateTime?
   validatedById     String?
   status            VehicleStatus @default(DRAFT)
+  /// Visible sur le site vitrine du garage (choisi par le vendeur après validation).
+  onSite            Boolean       @default(false)
+  onSiteSince       DateTime?
+  /// Date de vente : un VO vendu reste affiché « Vendu » quelques jours sur le site.
+  soldAt            DateTime?
+  siteViews         Int           @default(0)
 
   plate             String?
   vin               String?
@@ -214,6 +227,7 @@ model Vehicle {
   listingText       ListingText?
   publications      Publication[]
   costEvents        CostEvent[]
+  leads             Lead[]
 
   @@index([garageId, generatedAt])
   @@index([garageId, status])
@@ -428,4 +442,30 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   @@index([garageId, createdAt])
+}
+
+enum LeadKind {
+  FORM
+  CALL
+  WHATSAPP
+  DIRECTIONS
+}
+
+/// Contact venu du site vitrine : formulaire, ou clic sur Appeler / WhatsApp / Itinéraire.
+model Lead {
+  id        String    @id @default(cuid())
+  garageId  String
+  garage    Garage    @relation(fields: [garageId], references: [id], onDelete: Cascade)
+  vehicleId String?
+  vehicle   Vehicle?  @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  kind      LeadKind
+  name      String?
+  phone     String?
+  email     String?
+  message   String?
+  handledAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([garageId, createdAt])
+  @@index([vehicleId, kind])
 }

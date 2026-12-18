@@ -52,3 +52,22 @@ body {
   outline: 3px solid var(--color-moss);
   outline-offset: 2px;
 }
+
+/* Sites vitrines des garages : police et couleurs de la charte de chaque garage. */
+.site {
+  font-family: var(--site-body);
+  font-size: 16px;
+}
+.site .site-display {
+  font-family: var(--site-display);
+}
+.site-gallery {
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.site-gallery::-webkit-scrollbar {
+  display: none;
+}
+.site-gallery > * {
+  scroll-snap-align: center;
+}

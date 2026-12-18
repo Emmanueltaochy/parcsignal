@@ -6,6 +6,7 @@ import { parseGarageSettings } from "@/domain/garage/settings";
 import { VehicleForm } from "./VehicleForm";
 import { setStatusAction } from "../actions";
 import { STATUS_ACTION_LABELS, statusActions } from "@/domain/vehicle/status";
+import { vehicleSitePath } from "@/domain/site/site";
 
 const STATUS_LABELS = { DRAFT: "Brouillon", READY: "Prêt", PUBLISHED: "En ligne", RESERVED: "Réservé", SOLD: "Vendu", ARCHIVED: "Archivé" } as const;
 
@@ -29,6 +30,8 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
   const photoCount = await db.photo.count({ where: { vehicleId: vehicle.id, NOT: { storageKey: "" } } });
   const notice = plaque ? NOTICES[plaque] : undefined;
   const title = [vehicle.make, vehicle.model].filter(Boolean).join(" ") || "Fiche sans nom";
+  const leads = vehicle.onSite ? await db.lead.groupBy({ by: ["kind"], where: { vehicleId: vehicle.id }, _count: true }) : [];
+  const leadCount = (k: string) => leads.find((l) => l.kind === k)?._count ?? 0;
 
   return (
     <main className="mx-auto flex max-w-2xl flex-col gap-6 px-5 py-8">
@@ -55,6 +58,30 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
           <p className="text-sm text-moss">Réservé ou vendu : la bannière et la story reçoivent un bandeau, à valider puis publier si vous le souhaitez.</p>
         )}
       </section>
+
+      {vehicle.onSite && (
+        <section aria-label="Sur le site" className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-white p-4">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-lg font-bold">Sur le site du garage</h2>
+            <a href={vehicleSitePath(garage.slug, vehicle)} target="_blank" rel="noopener" className="font-semibold underline">
+              Voir
+            </a>
+          </div>
+          <dl className="grid grid-cols-4 gap-2 text-center">
+            {[
+              ["Vues", vehicle.siteViews],
+              ["Appels", leadCount("CALL")],
+              ["WhatsApp", leadCount("WHATSAPP")],
+              ["Demandes", leadCount("FORM")],
+            ].map(([k, n]) => (
+              <div key={k} className="rounded-xl bg-mist p-2">
+                <dd className="text-2xl font-extrabold">{n}</dd>
+                <dt className="text-xs text-moss">{k}</dt>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {notice && (
         <p role="status" className={`rounded-2xl p-4 font-semibold ${notice.tone === "ok" ? "bg-lime" : "bg-amber-200"}`}>

@@ -50,6 +50,7 @@ export default async function HomePage() {
     take: 100,
     include: { publications: { where: { status: "PUBLISHED" }, orderBy: { updatedAt: "desc" }, take: 1, select: { updatedAt: true } } },
   });
+  const newLeads = await db.lead.count({ where: { garageId: garage.id, kind: "FORM", handledAt: null } });
   const stale = staleVehicles(vehicles.map((v) => ({ ...v, lastPublishedAt: v.publications[0]?.updatedAt ?? null })));
 
   return (
@@ -118,6 +119,11 @@ export default async function HomePage() {
           </ul>
         </section>
       )}
+
+      <Link href="/prospects" className="btn-ghost justify-between">
+        <span>Prospects du site</span>
+        {newLeads > 0 && <span className="rounded-full bg-alert px-3 py-0.5 text-base text-white">{newLeads} à rappeler</span>}
+      </Link>
 
       <Link href="/vo/nouveau" className="btn-accent text-xl">
         ➕ Nouveau VO

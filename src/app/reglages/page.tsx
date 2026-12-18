@@ -49,6 +49,9 @@ export default async function ReglagesPage() {
         <Link href="/reglages/equipe" className="btn btn-ghost">
           Équipe
         </Link>
+        <Link href="/reglages/site" className="btn btn-ghost">
+          Site du garage
+        </Link>
       </nav>
       <SettingsForm
         initial={{

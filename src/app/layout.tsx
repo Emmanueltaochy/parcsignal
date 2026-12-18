@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { DemoBanner } from "@/components/DemoBanner";
 import { ServiceWorker } from "@/components/ServiceWorker";
+import { HideOnPublicSite } from "@/components/HideOnPublicSite";
 
 export const metadata: Metadata = {
   title: "ParcSignal",
@@ -21,7 +22,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr">
       <body className="min-h-dvh antialiased">
-        <DemoBanner />
+        <HideOnPublicSite>
+          <DemoBanner />
+        </HideOnPublicSite>
         {children}
         <ServiceWorker />
       </body>

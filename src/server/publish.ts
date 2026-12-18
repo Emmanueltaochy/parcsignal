@@ -29,17 +29,22 @@ export type ScheduleResult =
   | { error: "pas-valide" | "pas-connecte" | "aucun-canal" | "instagram-absent" | "date" | "formule" };
 
 /** Programme (ou publie tout de suite) le VO validé sur les réseaux activés par le garage. */
-export async function schedulePublications(vehicleId: string, at: Date, now = new Date()): Promise<ScheduleResult> {
+export async function schedulePublications(
+  vehicleId: string,
+  at: Date,
+  now = new Date(),
+  only: { instagram: boolean; facebook: boolean } = { instagram: true, facebook: true },
+): Promise<ScheduleResult> {
   const vehicle = await db.vehicle.findUniqueOrThrow({ where: { id: vehicleId }, include: { garage: true } });
   if (!vehicle.validatedAt) return { error: "pas-valide" };
   if (!can.publish(await garageAccess(vehicle.garageId))) return { error: "formule" };
   if (at.getTime() < now.getTime() - 60_000) return { error: "date" };
   const settings = parseGarageSettings(vehicle.garage.settings);
-  const plan = planPublications(settings, at);
+  const plan = planPublications(settings, at, only);
   if (plan.length === 0) return { error: "aucun-canal" };
   const conn = await metaConnection(vehicle.garageId);
   if (!conn || conn.status !== "active") return { error: "pas-connecte" };
-  if (settings.channels.instagram && !conn.igUserId) return { error: "instagram-absent" };
+  if (plan.some((p) => p.channel.startsWith("INSTAGRAM")) && !conn.igUserId) return { error: "instagram-absent" };
 
   // Une nouvelle programmation remplace l'ancienne (jamais de doublon sur le mur du garage).
   await db.publication.updateMany({ where: { vehicleId, status: "SCHEDULED" }, data: { status: "CANCELLED" } });

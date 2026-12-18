@@ -133,7 +133,8 @@ export async function setStatusAction(id: string, action: StatusAction) {
   if (!statusActions(vehicle.status).includes(action)) redirect(`/vo/${vehicle.id}`);
   const published = (await db.publication.count({ where: { vehicleId: vehicle.id, status: "PUBLISHED" } })) > 0;
   const status = applyStatusAction(action, published);
-  await db.vehicle.update({ where: { id: vehicle.id }, data: { status } });
+  // La date de vente fait apparaître « Vendu » quelques jours sur le site, puis le VO disparaît.
+  await db.vehicle.update({ where: { id: vehicle.id }, data: { status, soldAt: status === "SOLD" ? new Date() : null } });
   if (status === "SOLD" || status === "ARCHIVED") {
     // Un VO vendu ne doit plus partir sur les réseaux comme « disponible ».
     await db.publication.updateMany({ where: { vehicleId: vehicle.id, status: "SCHEDULED" }, data: { status: "CANCELLED" } });
