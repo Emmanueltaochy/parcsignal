@@ -49,7 +49,10 @@ section{padding:clamp(72px,10vw,128px) 0;position:relative}
 .brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font:800 21px var(--head);letter-spacing:-.03em;text-decoration:none}
 .brand svg{width:30px;height:30px}
 .nav{display:flex;align-items:center;gap:26px;font-size:15px;font-weight:500}
-.nav a{text-decoration:none;opacity:.85}.nav a:hover{opacity:1}
+.nav a{text-decoration:none;opacity:.85;min-height:44px;display:inline-flex;align-items:center}.nav a:hover{opacity:1}
+.nav .login{padding:0 4px;margin-right:-10px;opacity:.7;font-size:14.5px}
+.menu div a.login{border-top:1px solid #e3e6e1;border-radius:0 0 8px 8px;margin-top:4px;font-weight:500;color:var(--muted)}
+.menu div a.login span{font-size:13px;opacity:.8}
 .nav .btn{min-height:42px;padding:10px 16px;font-size:15px;opacity:1}
 .menu{display:none;position:relative}
 .menu summary{list-style:none;cursor:pointer;display:grid;place-items:center;width:44px;height:44px;border-radius:10px}
@@ -231,6 +234,11 @@ section{padding:clamp(72px,10vw,128px) 0;position:relative}
 .rays path{fill:none;stroke:#c4f17266;stroke-width:1.5;stroke-dasharray:4 6}
 .in .rays path{animation:dash 1.2s linear infinite}
 @keyframes dash{to{stroke-dashoffset:-20}}
+@keyframes mpulse{0%{stroke-dashoffset:9;opacity:0}6%{opacity:1}52%{stroke-dashoffset:-100;opacity:1}60%,100%{stroke-dashoffset:-100;opacity:0}}
+@keyframes mhit{0%,46%,90%,100%{box-shadow:0 18px 40px #000c,0 0 0 0 #c4f17200}54%{box-shadow:0 18px 40px #000c,0 0 0 2px #c4f172,0 0 26px #c4f17288}}
+@keyframes mhalo{0%,46%{opacity:0;transform:scale(.4)}52%{opacity:.9;transform:scale(1)}75%,100%{opacity:0;transform:scale(2.6)}}
+#fanwrap{position:relative}
+.mwires{display:none}
 .fan{position:relative;height:clamp(330px,30vw,380px);--step:min(162px,13vw);--w:min(190px,15.4vw)}
 .sup{position:absolute;left:50%;top:0;width:var(--w);aspect-ratio:3/4.2;margin-left:calc(var(--w) / -2);background:#fff;color:var(--ink);border-radius:16px;overflow:hidden;box-shadow:0 24px 50px #000a;transform-origin:50% 120%;transform:translateY(40px) scale(.7);opacity:0;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s,box-shadow .3s;display:flex;flex-direction:column}
 .fan.in .sup{opacity:1;transform:translateX(calc(var(--k) * var(--step))) translateY(calc(var(--a) * 14px)) rotate(calc(var(--k) * 3.5deg))}
@@ -403,6 +411,28 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .result small{color:#b9c3bd;font-size:14px}
 .result .v{font:800 clamp(48px,7vw,80px)/1 var(--head);letter-spacing:-.04em;color:var(--lime);margin:6px 0}
 .result p{color:#d0d8d3;font-size:15.5px;margin:0}
+.calc .lt>span small{display:block;font-weight:500;font-size:13.5px;color:#a9b4ae;margin-top:2px}
+.result .v{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.result .v .u{font:600 17px Inter,system-ui,sans-serif;letter-spacing:0;color:#e3e9e5}
+.rows{margin:18px 0 0;display:grid;gap:2px}
+.rows div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:9px 0;border-bottom:1px solid #ffffff14;font-size:15.5px}
+.rows dt{color:#c9d2cd}.rows dd{margin:0;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rows .net{border-bottom:0;padding-top:12px}
+.rows .net dt{font-weight:700;color:#fff}
+.rows .net dd{font:800 clamp(26px,3.4vw,34px)/1 var(--head);color:var(--lime)}
+.rows .net.neg dd{color:#ffb4a8}
+.verdict{margin-top:14px!important;background:#c4f1721a;border:1px solid #c4f17240;border-radius:12px;padding:12px 14px}
+.verdict b{color:var(--lime)}
+.verdict.neg{background:#ff8a7a14;border-color:#ff8a7a40}
+.hyp{font-size:13px;color:#a9b4ae;margin:14px 0 0}
+.more{margin-top:18px;border-top:1px solid #ffffff1f}
+.more summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:10px 0;font-weight:700;color:#fff}
+.more summary::-webkit-details-marker{display:none}
+.more summary:after{content:"+";flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffffff1a;font-size:20px;line-height:1;transition:transform .3s}
+.more[open] summary:after{transform:rotate(45deg);background:var(--lime);color:var(--ink)}
+.more-in>p:first-child{font-size:14.5px;color:#c9d2cd}
+.est{font-size:15px;color:#e3e9e5;background:#ffffff0d;border-radius:12px;padding:12px 14px;margin:0}
+.est b{color:#fff}
 .cmp{display:grid;gap:18px}
 .cmp h3{font-size:22px;margin-bottom:6px}
 .cbar{display:grid;gap:6px}
@@ -510,12 +540,22 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
  .stampbox{margin:auto}
 }
 @media(max-width:760px){
- .fan{height:auto;display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
- .sup{position:relative;left:auto;width:auto;margin:0;transform:translateY(24px);transform-origin:center}
+ .fan{height:auto;display:grid;grid-template-columns:1fr 1fr;column-gap:30px;row-gap:22px;margin-top:0;padding-top:56px;z-index:1}
+ .sup{position:relative;left:auto;width:auto;margin:0;transform:translateY(24px);transform-origin:center;box-shadow:0 18px 40px #000c;transition:transform .9s cubic-bezier(.2,.8,.2,1),opacity .5s,box-shadow .6s}
  .fan.in .sup,.fan.in .sup:hover{transform:none}
+ #fanwrap.in .fan.in .sup{animation:mhit 3.2s ease-out infinite;animation-delay:calc(var(--i) * .32s)}
+ .sup:nth-child(1){--i:0}.sup:nth-child(2){--i:1}.sup:nth-child(3){--i:2}.sup:nth-child(4){--i:3}.sup:nth-child(5){--i:4}.sup:nth-child(6){--i:5}.sup:nth-child(7){--i:6}
  .sup:nth-child(7){grid-column:1/-1;aspect-ratio:auto;height:250px}
  .rays{display:none}
- .source{margin-bottom:24px}
+ .source{margin-bottom:0}
+ .mwires{display:block;position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:3}
+ .mwires .base{fill:none;stroke:#c4f17259;stroke-width:1.6;stroke-dasharray:4 6;stroke-linecap:round}
+ #fanwrap.in .mwires .base{animation:dash 1.2s linear infinite}
+ .mwires .pulse{fill:none;stroke:var(--lime);stroke-width:3;stroke-linecap:round;stroke-dasharray:9 300;stroke-dashoffset:9;opacity:0;filter:drop-shadow(0 0 3px #c4f172) drop-shadow(0 0 8px #c4f172aa)}
+ #fanwrap.in .mwires .pulse{animation:mpulse 3.2s cubic-bezier(.45,0,.55,1) infinite;animation-delay:var(--d)}
+ .mwires .node{fill:var(--night);stroke:var(--lime);stroke-width:2}
+ .mwires .halo{fill:#c4f172;opacity:0;transform-box:fill-box;transform-origin:center}
+ #fanwrap.in .mwires .halo{animation:mhalo 3.2s ease-out infinite;animation-delay:var(--d)}
  .proof{grid-template-columns:1fr 1fr}.proof figure:nth-child(2){transform:none}.proof figure:nth-child(3){display:none}
  .flow,.why{grid-template-columns:1fr}
  .track{height:52px}
@@ -535,6 +575,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
  .js [data-r]{opacity:1;transform:none}
  .vid img:first-child{opacity:1}
  .scanline{top:50%}
+ .mwires .pulse,.mwires .halo{display:none}
+ .mwires .base{stroke:#c4f17299;stroke-dasharray:none}
+ .sup{opacity:1}
 }
 </style>
 </head>
@@ -576,12 +619,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
  <div class="wrap">
   <a class="brand" href="#top" aria-label="ParcSignal, retour en haut"><svg aria-hidden="true"><use href="#i-logo"/></svg>ParcSignal</a>
   <nav class="nav" aria-label="Navigation principale">
-   <a href="#parcours">Comment ça marche</a><a href="#supports">Supports</a><a href="#site">Site vitrine</a><a href="#rentabilite">Rentabilité</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a>
+   <a href="#supports">Supports</a><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#rentabilite">Rentabilité</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a>
+   <a class="login" href="https://app.parcsignal.com/connexion">Connexion</a>
    <a class="btn" href="#essai">Essai gratuit</a>
   </nav>
   <details class="menu">
    <summary aria-label="Ouvrir le menu"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-   <div><a href="#parcours">Comment ça marche</a><a href="#supports">Les 7 supports</a><a href="#site">Site vitrine</a><a href="#rentabilite">Rentabilité</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a><a href="#essai">Essai gratuit</a></div>
+   <div><a href="#supports">Les 7 supports</a><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#rentabilite">Rentabilité</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a><a href="#essai">Essai gratuit</a><a class="login" href="https://app.parcsignal.com/connexion">Connexion <span>déjà client</span></a></div>
   </details>
  </div>
 </header>
@@ -694,6 +738,36 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
  </div>
 </section>
 
+<!-- 7 SUPPORTS -->
+<section class="night" id="supports" aria-labelledby="t-sup">
+ <div class="wrap center">
+  <p class="eyebrow" data-r>Une seule prise de vue</p>
+  <h2 id="t-sup" data-r>Une photo de parc.<br><span class="hl">Sept supports prêts.</span></h2>
+  <p class="lead" data-r="2">Les photos prises sur le parc alimentent tout le reste. Chaque support reprend la même fiche, le même prix et votre charte.</p>
+  <figure class="source" data-r="2"><img src="clio-parc-43.webp" alt="Photo de la Renault Clio prise sur le parc" width="800" height="600" loading="lazy"><figcaption>Votre photo du parc<span>1 sur 10</span></figcaption></figure>
+  <div id="fanwrap">
+   <svg class="rays" viewBox="0 0 1100 90" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M550 0C550 50 100 40 100 90"/><path d="M550 0C550 50 250 40 250 90"/><path d="M550 0C550 50 400 40 400 90"/><path d="M550 0V90"/><path d="M550 0C550 50 700 40 700 90"/><path d="M550 0C550 50 850 40 850 90"/><path d="M550 0C550 50 1000 40 1000 90"/>
+   </svg>
+   <svg class="mwires" id="mwires" aria-hidden="true" focusable="false"></svg>
+   <div class="fan" id="fan">
+    <article class="sup"><div class="vis"><img src="clio-banniere.webp" alt="Bannière carrée Nad Autos de la Renault Clio" width="1000" height="1000" loading="lazy"></div><div class="lab"><b>Bannière</b><small>Logo, couleurs, prix</small></div></article>
+    <article class="sup"><div class="vis"><img src="clio-story.webp" alt="Story verticale de la Renault Clio avec prix et horaires du garage" width="337" height="600" loading="lazy" style="object-position:top"></div><div class="lab"><b>Story</b><small>Format vertical</small></div></article>
+    <article class="sup"><div class="vis"><div class="car3"><img src="clio-parc-43.webp" alt="" loading="lazy"><img src="clio-arriere.webp" alt="" loading="lazy"><img src="clio-tdb.webp" alt="Photos du carrousel : avant, arrière et tableau de bord" loading="lazy"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div></div><div class="lab"><b>Carrousel</b><small>Photos classées</small></div></article>
+    <article class="sup"><div class="vis"><div class="vid"><img src="clio-parc-43.webp" alt="" loading="lazy"><img src="clio-tdb.webp" alt="" loading="lazy"><img src="clio-arriere.webp" alt="" loading="lazy"><span class="ratio">9:16</span><span class="play" aria-hidden="true"></span><p class="t">Renault Clio<br><span>10 900 €</span></p></div></div><div class="lab"><b>Vidéo verticale</b><small>Reels et story, musique ajoutée au moment de poster</small></div></article>
+    <article class="sup"><div class="vis"><div class="aff"><header>NAD <i>AUTOS</i></header><div><b>Renault Clio</b><small>TCe 90 Équilibre · 2022<br>95 128 km · Essence</small><strong>10 900 €</strong></div><footer>Révisé · CT OK</footer></div></div><div class="lab"><b>Affichette PDF</b><small>À poser sur le pare-brise</small></div></article>
+    <article class="sup"><div class="vis"><div class="web"><div class="bar">NAD <i>AUTOS</i></div><img src="clio-parc-43.webp" alt="" loading="lazy"><div class="inf"><b>Renault Clio TCe 90</b><strong>10 900 €</strong><div class="sp"><span>2022</span><span>95 128 km</span><span>Essence</span><span>Manuelle</span></div></div><nav><span><svg class="ic"><use href="#i-call"/></svg>Appeler</span><span><svg class="ic"><use href="#i-wa"/></svg>WhatsApp</span><span><svg class="ic"><use href="#i-pin"/></svg>Itinéraire</span><span><svg class="ic"><use href="#i-heart"/></svg>Intéressé</span></nav></div></div><div class="lab"><b>Fiche sur votre site</b><small>Photos, vidéo, prix</small></div></article>
+    <article class="sup"><div class="vis"><div class="lbc"><span class="lbcb">leboncoin</span><div class="fld"><small>Titre</small><b>Renault Clio TCe 90 Équilibre 2022</b></div><div class="fld"><small>Prix</small><b>10 900 €</b></div><div class="txt">Renault Clio TCe 90 Équilibre, année 2022, 95 128 km, essence, boîte manuelle 6 rapports, 5 places. Véhicule révisé…</div><div class="cp"><span><svg class="ic"><use href="#i-copy"/></svg>Titre</span><span><svg class="ic"><use href="#i-copy"/></svg>Texte</span><span><svg class="ic"><use href="#i-img"/></svg>Photos</span></div></div></div><div class="lab"><b>Annonce Leboncoin</b><small>Prête à copier, Marketplace aussi</small></div></article>
+   </div>
+  </div>
+  <div class="extras" data-r>
+   <span><svg class="ic" aria-hidden="true"><use href="#i-brush"/></svg>Détourage sur fond studio</span>
+   <span><svg class="ic" aria-hidden="true"><use href="#i-blur"/></svg>Plaques masquées si vous le souhaitez</span>
+   <span><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg>Texte rédigé par IA selon vos règles</span>
+  </div>
+ </div>
+</section>
+
 <!-- TEMPS -->
 <section class="dark" id="temps" aria-labelledby="t-time">
  <div class="wrap">
@@ -732,35 +806,6 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
    <article data-r="2"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><h3>Prenez 10 photos</h3><p>L’écran vous guide : avant, arrière, côtés, intérieur. Les photos sont classées dans le bon ordre.</p></article>
    <article data-r="3"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><h3>Relisez et validez</h3><p>Bannière, story, vidéo, affichette, texte : vous vérifiez tout sur un seul écran. Rien n’est publié sans votre « Tout est bon ✓ ».</p></article>
    <article data-r="4"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><h3>Choisissez où publier</h3><p>Instagram, page Facebook, site du garage, maintenant ou à l’heure choisie. Leboncoin et Marketplace sont prêts à copier.</p></article>
-  </div>
- </div>
-</section>
-
-<!-- 7 SUPPORTS -->
-<section class="night" id="supports" aria-labelledby="t-sup">
- <div class="wrap center">
-  <p class="eyebrow" data-r>Une seule prise de vue</p>
-  <h2 id="t-sup" data-r>Une photo de parc.<br><span class="hl">Sept supports prêts.</span></h2>
-  <p class="lead" data-r="2">Les photos que vous venez de prendre alimentent tout le reste. Chaque support reprend la même fiche, le même prix et votre charte.</p>
-  <figure class="source" data-r="2"><img src="clio-parc-43.webp" alt="Photo de la Renault Clio prise sur le parc" width="800" height="600" loading="lazy"><figcaption>Votre photo du parc<span>1 sur 10</span></figcaption></figure>
-  <div id="fanwrap">
-   <svg class="rays" viewBox="0 0 1100 90" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M550 0C550 50 100 40 100 90"/><path d="M550 0C550 50 250 40 250 90"/><path d="M550 0C550 50 400 40 400 90"/><path d="M550 0V90"/><path d="M550 0C550 50 700 40 700 90"/><path d="M550 0C550 50 850 40 850 90"/><path d="M550 0C550 50 1000 40 1000 90"/>
-   </svg>
-   <div class="fan" id="fan">
-    <article class="sup"><div class="vis"><img src="clio-banniere.webp" alt="Bannière carrée Nad Autos de la Renault Clio" width="1000" height="1000" loading="lazy"></div><div class="lab"><b>Bannière</b><small>Logo, couleurs, prix</small></div></article>
-    <article class="sup"><div class="vis"><img src="clio-story.webp" alt="Story verticale de la Renault Clio avec prix et horaires du garage" width="337" height="600" loading="lazy" style="object-position:top"></div><div class="lab"><b>Story</b><small>Format vertical</small></div></article>
-    <article class="sup"><div class="vis"><div class="car3"><img src="clio-parc-43.webp" alt="" loading="lazy"><img src="clio-arriere.webp" alt="" loading="lazy"><img src="clio-tdb.webp" alt="Photos du carrousel : avant, arrière et tableau de bord" loading="lazy"></div><div class="dots"><i></i><i></i><i></i><i></i><i></i></div></div><div class="lab"><b>Carrousel</b><small>Photos classées</small></div></article>
-    <article class="sup"><div class="vis"><div class="vid"><img src="clio-parc-43.webp" alt="" loading="lazy"><img src="clio-tdb.webp" alt="" loading="lazy"><img src="clio-arriere.webp" alt="" loading="lazy"><span class="ratio">9:16</span><span class="play" aria-hidden="true"></span><p class="t">Renault Clio<br><span>10 900 €</span></p></div></div><div class="lab"><b>Vidéo verticale</b><small>Reels et story, musique ajoutée au moment de poster</small></div></article>
-    <article class="sup"><div class="vis"><div class="aff"><header>NAD <i>AUTOS</i></header><div><b>Renault Clio</b><small>TCe 90 Équilibre · 2022<br>95 128 km · Essence</small><strong>10 900 €</strong></div><footer>Révisé · CT OK</footer></div></div><div class="lab"><b>Affichette PDF</b><small>À poser sur le pare-brise</small></div></article>
-    <article class="sup"><div class="vis"><div class="web"><div class="bar">NAD <i>AUTOS</i></div><img src="clio-parc-43.webp" alt="" loading="lazy"><div class="inf"><b>Renault Clio TCe 90</b><strong>10 900 €</strong><div class="sp"><span>2022</span><span>95 128 km</span><span>Essence</span><span>Manuelle</span></div></div><nav><span><svg class="ic"><use href="#i-call"/></svg>Appeler</span><span><svg class="ic"><use href="#i-wa"/></svg>WhatsApp</span><span><svg class="ic"><use href="#i-pin"/></svg>Itinéraire</span><span><svg class="ic"><use href="#i-heart"/></svg>Intéressé</span></nav></div></div><div class="lab"><b>Fiche sur votre site</b><small>Photos, vidéo, prix</small></div></article>
-    <article class="sup"><div class="vis"><div class="lbc"><span class="lbcb">leboncoin</span><div class="fld"><small>Titre</small><b>Renault Clio TCe 90 Équilibre 2022</b></div><div class="fld"><small>Prix</small><b>10 900 €</b></div><div class="txt">Renault Clio TCe 90 Équilibre, année 2022, 95 128 km, essence, boîte manuelle 6 rapports, 5 places. Véhicule révisé…</div><div class="cp"><span><svg class="ic"><use href="#i-copy"/></svg>Titre</span><span><svg class="ic"><use href="#i-copy"/></svg>Texte</span><span><svg class="ic"><use href="#i-img"/></svg>Photos</span></div></div></div><div class="lab"><b>Annonce Leboncoin</b><small>Prête à copier, Marketplace aussi</small></div></article>
-   </div>
-  </div>
-  <div class="extras" data-r>
-   <span><svg class="ic" aria-hidden="true"><use href="#i-brush"/></svg>Détourage sur fond studio</span>
-   <span><svg class="ic" aria-hidden="true"><use href="#i-blur"/></svg>Plaques masquées si vous le souhaitez</span>
-   <span><svg class="ic" aria-hidden="true"><use href="#i-text"/></svg>Texte rédigé par IA selon vos règles</span>
   </div>
  </div>
 </section>
@@ -864,18 +909,33 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <section class="dark" id="rentabilite" aria-labelledby="t-money">
  <div class="wrap">
   <p class="eyebrow" data-r>Le calcul</p>
-  <h2 id="t-money" data-r>Chaque jour de parc vous coûte.</h2>
-  <p class="lead" data-r="2">Un VO immobilisé coûte de l’argent : stock financé, place occupée, préparation, assurance. À 20 € par jour, vendre trois jours plus tôt, c’est 60 € gardés sur un seul véhicule. Faites le calcul avec vos chiffres.</p>
+  <h2 id="t-money" data-r>Le temps passé sur vos annonces, en euros.</h2>
+  <p class="lead" data-r="2">Photos, retouche, annonce, posts sur les réseaux : indiquez le temps que vous y passez aujourd’hui pour chaque VO. Le calcul compare avec ParcSignal, abonnement compris.</p>
   <div class="money">
    <form class="calc" id="calc" data-r onsubmit="return false">
-    <label><span class="lt">Coût d’un VO par jour de parc <output id="o-cost">20 €</output></span><input type="range" id="cost" min="5" max="60" step="1" value="20"></label>
-    <label><span class="lt">Jours gagnés par VO vendu <output id="o-days">3 jours</output></span><input type="range" id="days" min="1" max="15" step="1" value="3"></label>
-    <label><span class="lt">VO vendus par mois <output id="o-cars">5 VO</output></span><input type="range" id="cars" min="1" max="50" step="1" value="5"></label>
-    <div class="result" aria-live="polite">
-     <small>Frais de parc évités, estimation</small>
-     <div class="v"><span id="o-month">300 €</span><small style="font-size:.32em;color:#c9d2cd">&nbsp;/ mois</small></div>
-     <p id="o-note">Soit 3 600 € par an.</p>
+    <label><span class="lt">VO rentrés par mois <output id="o-cars" for="cars">12 VO</output></span><input type="range" id="cars" min="1" max="60" step="1" value="12"></label>
+    <label><span class="lt"><span>Temps passé aujourd’hui par VO<small>photos, retouche, annonces, posts</small></span><output id="o-time" for="time">1 h 30</output></span><input type="range" id="time" min="15" max="180" step="15" value="90"></label>
+    <label><span class="lt">Coût d’une heure de votre temps <output id="o-rate" for="rate">25 €/h</output></span><input type="range" id="rate" min="15" max="60" step="1" value="25"></label>
+    <div class="result" id="result" aria-live="polite" aria-atomic="true">
+     <small>Temps récupéré</small>
+     <div class="v"><span id="o-hours">16 h</span><small class="u">récupérées par mois</small></div>
+     <dl class="rows">
+      <div><dt>Valeur de ce temps</dt><dd id="o-value">400 € / mois</dd></div>
+      <div><dt>Abonnement ParcSignal Pro</dt><dd>− 149 € HT / mois</dd></div>
+      <div class="net" id="r-net"><dt>Gain net</dt><dd id="o-net">+251 € / mois</dd></div>
+     </dl>
+     <p class="verdict" id="o-verdict">Rentabilisé dès <b>5 VO par mois</b> avec vos chiffres.</p>
     </div>
+    <p class="hyp">Hypothèse : environ 10 minutes par VO avec ParcSignal (photos guidées et relecture). Gain net = valeur du temps récupéré moins l’abonnement Pro à 149 € HT par mois.</p>
+    <details class="more">
+     <summary>Et si vos VO partent plus vite&nbsp;?</summary>
+     <div class="more-in">
+      <p>Un VO annoncé le jour même, sur plus de canaux, peut partir plus tôt. Rien ne le garantit : le prix et le marché comptent aussi. Ce montant reste donc à part.</p>
+      <label><span class="lt">Jours gagnés par VO <output id="o-days" for="days">0 jour</output></span><input type="range" id="days" min="0" max="10" step="1" value="0"></label>
+      <label><span class="lt"><span>Coût d’un jour de stock par VO<small>financement, assurance, décote</small></span><output id="o-cost" for="cost">15 €</output></span><input type="range" id="cost" min="5" max="40" step="1" value="15"></label>
+      <p class="est" id="o-stock" aria-live="polite">Estimation : indiquez des jours gagnés pour voir les frais de stock évités.</p>
+     </div>
+    </details>
    </form>
    <div class="cmp" id="cmp" data-r="2">
     <h3>Ce que coûte la même chose ailleurs</h3>
@@ -884,7 +944,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
     <div class="cbar ps"><div>ParcSignal Pro <em>149 € HT / mois</em></div><i style="--w:18.6%"></i></div>
     <div class="cbar ps"><div>Offre Garages fondateurs <em>99 € HT / mois</em></div><i style="--w:12.4%"></i></div>
     <div class="ex"><b>Et en plus du temps :</b> la bannière, la story, la vidéo, l’affichette, le texte et la fiche sur votre site sont faits pour chaque VO, au même moment.</div>
-    <p class="fine" style="margin:0">Estimation indicative : les frais réellement évités dépendent de vos ventes. Tarifs de prestataires observés couramment, à titre de comparaison.</p>
+    <p class="fine" style="margin:0">Calcul indicatif, à partir de vos chiffres. Tarifs de prestataires observés couramment, à titre de comparaison.</p>
    </div>
   </div>
  </div>
@@ -1004,7 +1064,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <footer class="foot">
  <div class="wrap">
   <a class="brand" href="#top" style="color:#fff"><svg aria-hidden="true"><use href="#i-logo"/></svg>ParcSignal</a>
-  <nav aria-label="Pied de page"><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a><a href="mailto:cabinet@taochyconsulting.fr">Contact</a></nav>
+  <nav aria-label="Pied de page"><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a><a href="mailto:cabinet@taochyconsulting.fr">Contact</a><a href="https://app.parcsignal.com/connexion">Connexion</a></nav>
   <span>Fait à La Réunion</span>
  </div>
 </footer>
@@ -1019,6 +1079,26 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* Apparitions */
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.18,rootMargin:'0px 0px -40px 0px'});
 $$('[data-r],#bars,#fan,#fanwrap,#panel,#cmp').forEach(n=>io.observe(n));
+
+/* Fils lumineux des supports, version mobile */
+(()=>{const wrap=$('#fanwrap'),svg=$('#mwires'),src=$('#supports .source'),fan=$('#fan'),mq=matchMedia('(max-width:760px)'),NS='http://www.w3.org/2000/svg';let raf=0;
+ function el(n,a){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e}
+ function draw(){raf=0;svg.textContent='';if(!mq.matches)return;
+  const W=wrap.getBoundingClientRect(),S=src.getBoundingClientRect(),cards=[...fan.children];
+  const cx=W.width/2,y0=S.bottom-W.top-2,r=12;const base=el('g',{}),pulses=el('g',{}),nodes=el('g',{});
+  cards.forEach((c,i)=>{const R=c.getBoundingClientRect(),top=R.top-W.top,mid=top+Math.min(70,R.height/2),d=(i*.32).toFixed(2)+'s';let path,ex,ey;
+   if(i===cards.length-1){ex=cx;ey=top;path=`M${cx} ${y0}V${ey}`}
+   else{const left=R.left-W.left<cx,edge=left?R.right-W.left:R.left-W.left,dir=left?-1:1;ex=edge;ey=mid;path=`M${cx} ${y0}V${mid-r}Q${cx} ${mid} ${cx+dir*r} ${mid}H${edge}`}
+   base.append(el('path',{d:path,class:'base'}));
+   const p=el('path',{d:path,class:'pulse',pathLength:100});p.style.setProperty('--d',d);pulses.append(p);
+   const h=el('circle',{cx:ex,cy:ey,r:7,class:'halo'});h.style.setProperty('--d',d);nodes.append(h,el('circle',{cx:ex,cy:ey,r:3.5,class:'node'}))});
+  nodes.prepend(el('circle',{cx,cy:y0,r:4,class:'node'}));
+  svg.append(base,pulses,nodes)}
+ const queue=()=>{if(!raf)raf=requestAnimationFrame(draw)};
+ new ResizeObserver(queue).observe(wrap);mq.addEventListener('change',queue);
+ new MutationObserver(()=>{if(wrap.classList.contains('in'))queue()}).observe(wrap,{attributes:true,attributeFilter:['class']});
+ fan.addEventListener('transitionend',e=>{if(e.propertyName==='transform'&&e.target.parentNode===fan)queue()});
+ queue()})();
 
 /* Téléphone du hero */
 const phone=$('#heroPhone'),stepBtns=$$('#heroSteps button');let step=0,timer=null,visible=true;
@@ -1045,14 +1125,30 @@ function setState(s){sb.dataset.state=s;stBtns.forEach(b=>b.setAttribute('aria-p
 stBtns.forEach(b=>b.addEventListener('click',()=>{clearInterval(stTimer);setState(b.dataset.st)}));
 if(!reduced)new IntersectionObserver(([e],o)=>{if(!e.isIntersecting)return;o.disconnect();const seq=['reserve','vendu','vente'];let i=0;setTimeout(()=>setState('reserve'),600);stTimer=setInterval(()=>{i=(i+1)%3;setState(seq[i])},2200)},{threshold:.5}).observe(sb);
 
-/* Calculateur */
-const fmt=n=>Math.round(n).toLocaleString('fr-FR')+' €';
-function calc(){const c=+$('#cost').value,d=+$('#days').value,n=+$('#cars').value,m=c*d*n;
- $('#o-cost').textContent=c+' €';$('#o-days').textContent=d+(d>1?' jours':' jour');$('#o-cars').textContent=n+' VO';
- $('#o-month').textContent=fmt(m);const x=m/149;
- $('#o-note').textContent='Soit '+fmt(m*12)+' par an. '+(x>=1?'C’est '+(x>=2?Math.floor(x)+' fois':'plus que')+' le prix de l’abonnement Pro (149 € HT).':'L’offre Découverte est à 59 € HT par mois.');
- $$('.calc input').forEach(r=>r.style.setProperty('--p',((r.value-r.min)/(r.max-r.min)*100)+'%'))}
-$$('.calc input').forEach(r=>r.addEventListener('input',calc));calc();
+/* Calculateur : temps récupéré */
+const NB='\u00a0',PRO=149,WITH=10;
+const num=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,NB);
+const eur=n=>num(n)+NB+'€';
+const dur=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+NB+'h'+(r?NB+String(r).padStart(2,'0'):'')):(r+NB+'min')};
+function calc(){const n=+$('#cars').value,t=+$('#time').value,rate=+$('#rate').value,days=+$('#days').value,cost=+$('#cost').value;
+ const saved=Math.max(0,t-WITH),mins=n*saved,value=mins/60*rate,net=value-PRO;
+ const minVO=saved>0?Math.ceil(PRO*60/(saved*rate)):Infinity;
+ $('#o-cars').textContent=n+NB+'VO';$('#o-time').textContent=dur(t);$('#o-rate').textContent=rate+NB+'€/h';
+ $('#cars').setAttribute('aria-valuetext',n+' VO par mois');$('#time').setAttribute('aria-valuetext',dur(t)+' par VO');$('#rate').setAttribute('aria-valuetext',rate+' euros de l’heure');
+ $('#o-hours').textContent=dur(mins);
+ $('#o-value').textContent=eur(value)+' / mois';
+ const r=Math.round(net);$('#o-net').textContent=(r>0?'+':r<0?'−':'')+eur(Math.abs(r))+' / mois';
+ $('#r-net').classList.toggle('neg',r<0);
+ const v=$('#o-verdict');v.classList.toggle('neg',r<0);
+ const seuil=isFinite(minVO)?'<b>'+minVO+NB+'VO par mois</b>':'<b>aucun volume</b>';
+ v.innerHTML=r<0?'À '+n+NB+'VO par mois, l’abonnement coûte plus que le temps gagné : ce n’est pas encore rentable pour vous. Rentabilisé dès '+seuil+' avec ce temps par VO.'
+  :'Rentabilisé dès '+seuil+' avec vos chiffres.';
+ $('#o-days').textContent=days+NB+(days>1?'jours':'jour');$('#o-cost').textContent=cost+NB+'€';
+ $('#days').setAttribute('aria-valuetext',days+(days>1?' jours':' jour'));$('#cost').setAttribute('aria-valuetext',cost+' euros par jour');
+ $('#o-stock').innerHTML=days?'<b>Estimation : '+eur(days*cost*n)+' / mois</b> de frais de stock évités ('+n+NB+'VO × '+days+NB+(days>1?'jours':'jour')+' × '+cost+NB+'€). Non compté dans le gain net ci-dessus.'
+  :'Estimation : indiquez des jours gagnés pour voir les frais de stock évités.';
+ $$('.calc input').forEach(x=>x.style.setProperty('--p',((x.value-x.min)/(x.max-x.min)*100)+'%'))}
+$$('.calc input').forEach(x=>x.addEventListener('input',calc));calc();
 
 /* Menu mobile */
 const menu=$('.menu');menu.addEventListener('click',e=>{if(e.target.closest('a'))menu.open=false});
