@@ -109,6 +109,12 @@ export function normalizeImmatApi(raw: unknown): PlateData {
   };
 }
 
+/**
+ * RegCheck interroge le SIV en direct : une plaque jamais consultée peut prendre plus de 10 s
+ * (vu en production le 18 décembre 2026 sur EC-770-BF). On attend donc jusqu'à 25 s.
+ */
+export const IMMATAPI_TIMEOUT_MS = 25_000;
+
 export class ImmatApiProvider implements PlateProvider {
   readonly name = IMMATAPI_NAME;
   constructor(
@@ -123,10 +129,12 @@ export class ImmatApiProvider implements PlateProvider {
     let res: Response;
     let body: string;
     try {
-      res = await this.fetchImpl(url, { headers: { Accept: "application/xml" }, signal: AbortSignal.timeout(10_000) });
+      res = await this.fetchImpl(url, { headers: { Accept: "application/xml" }, signal: AbortSignal.timeout(IMMATAPI_TIMEOUT_MS) });
       body = await res.text();
     } catch (e) {
-      throw new PlateProviderError(this.name, `réseau (${(e as Error).message})`);
+      const err = e as Error;
+      const why = err.name === "TimeoutError" ? `pas de réponse en ${IMMATAPI_TIMEOUT_MS / 1000} s` : err.message;
+      throw new PlateProviderError(this.name, `réseau (${why})`);
     }
     if (!res.ok) {
       if (/not found|no (?:vehicle|result|data)|introuvable|invalid (?:search|registration)/i.test(body)) throw new PlateNotFoundError(plate);
