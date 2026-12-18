@@ -2,6 +2,7 @@ import "server-only";
 import { cache } from "react";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
+import { publicUrl } from "@/lib/publicUrl";
 import { storage } from "./storage";
 import { parseGarageSettings } from "@/domain/garage/settings";
 import { siteState, siteTheme, type SiteState } from "@/domain/site/site";
@@ -90,7 +91,7 @@ export async function loadSiteVehicle(garageId: string, id: string) {
 }
 
 export function absolute(url: string): string {
-  return url.startsWith("http") ? url : new URL(url, env.APP_URL).toString();
+  return url.startsWith("http") ? url : publicUrl(url);
 }
 
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp/i;

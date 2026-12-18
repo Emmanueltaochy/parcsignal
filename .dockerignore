@@ -10,4 +10,3 @@ test-results
 playwright-report
 src/generated
 *.tsbuildinfo
-landing

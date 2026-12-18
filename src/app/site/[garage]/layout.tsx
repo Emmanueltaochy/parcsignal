@@ -5,13 +5,20 @@ import "@fontsource/poppins/400.css";
 import "@fontsource/poppins/700.css";
 import "@fontsource/poppins/800.css";
 import "@fontsource/barlow-condensed/700.css";
+import type { Metadata } from "next";
 import Link from "next/link";
+import { publicBase } from "@/lib/publicUrl";
 import { notFound } from "next/navigation";
 import { loadSiteGarage } from "@/server/site";
 import { directionsHref, sitePath, telHref } from "@/domain/site/site";
 import { PhoneIcon } from "@/components/site/Icons";
 import { TrackedLink } from "@/components/site/Track";
 import { loadNavPages } from "@/server/sitePages";
+
+/** Liens canoniques et images de partage sur le domaine public (parcsignal.com). */
+export async function generateMetadata(): Promise<Metadata> {
+  return { metadataBase: new URL(publicBase()) };
+}
 
 const FONTS: Record<string, string> = {
   Montserrat: '"Montserrat", system-ui, sans-serif',

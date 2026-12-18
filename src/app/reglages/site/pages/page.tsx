@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireOwner } from "@/lib/session";
 import { HOME_SLUG, PAGE_TEMPLATES } from "@/domain/site/blocks";
 import { sitePath } from "@/domain/site/site";
+import { publicUrl } from "@/lib/publicUrl";
 import { createPageAction, movePageAction } from "./actions";
 
 export const metadata = { title: "Pages du site · ParcSignal" };
@@ -31,7 +32,7 @@ export default async function SitePagesPage() {
                 <Link href={`/reglages/site/pages/${p.id}`} className="flex min-h-12 flex-1 flex-col justify-center">
                   <span className="font-bold">{p.slug === HOME_SLUG ? "Blocs de la page d’accueil" : p.title}</span>
                   <span className="text-sm text-moss">
-                    {p.published ? "✓ En ligne" : "Hors ligne"} · {p.slug === HOME_SLUG ? "sous le stock" : `${sitePath(garage.slug)}/${p.slug}`}
+                    {p.published ? "✓ En ligne" : "Hors ligne"} · {p.slug === HOME_SLUG ? "sous le stock" : publicUrl(`${sitePath(garage.slug)}/${p.slug}`).replace(/^https?:\/\//, "")}
                   </span>
                 </Link>
                 <form action={movePageAction.bind(null, p.id, -1)}>

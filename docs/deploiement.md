@@ -31,8 +31,24 @@ Sans `EMAIL_SERVER`, le lien de connexion s'affiche dans les journaux :
 ## Mise à jour
 
 ```bash
-cd /opt/parcsignal && docker compose pull && docker compose up -d && docker image prune -f
+cd /opt/parcsignal && sh update.sh
 ```
+
+Le script tire la nouvelle image, met à jour la landing (`/opt/parcsignal/landing`, servie par nginx)
+et redémarre. Si `nginx-parcsignal.conf` a changé, le recopier dans `/etc/nginx/sites-available/parcsignal`
+(sans écraser les lignes ajoutées par certbot) puis `nginx -t && systemctl reload nginx`.
+
+## Domaines (parcsignal.com)
+
+| Adresse | Rôle |
+|---|---|
+| `parcsignal.com` | landing + sites des garages (`/site/<garage>`) |
+| `www.parcsignal.com` | redirige vers `parcsignal.com` |
+| `app.parcsignal.com` | application |
+| `parcsignal.taochyconsulting.fr` | ancienne adresse, redirige vers l'application |
+
+`.env` : `APP_URL=https://app.parcsignal.com`, `AUTH_URL=https://app.parcsignal.com`,
+`PUBLIC_SITE_URL=https://parcsignal.com`.
 
 ## Changer de domaine
 

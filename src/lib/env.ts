@@ -10,6 +10,8 @@ const schema = z.object({
   DATABASE_URL: optional,
   DEMO_MODE: optional,
   APP_URL: z.string().default("http://localhost:3000"),
+  /** Adresse publique des sites vitrines (ex. https://parcsignal.com). Vide : celle de l'application. */
+  PUBLIC_SITE_URL: optional,
   AUTH_SECRET: optional,
   AUTH_GOOGLE_ID: optional,
   AUTH_GOOGLE_SECRET: optional,

@@ -12,6 +12,7 @@ import { boostAction, cancelAction, publishAction, retryAction, siteAction } fro
 import { siteState, vehicleSitePath } from "@/domain/site/site";
 import { BOOST_DEFAULTS } from "@/domain/ads/boost";
 import { BannerToggle } from "./BannerToggle";
+import { publicUrl } from "@/lib/publicUrl";
 
 export const metadata = { title: "Publier · ParcSignal" };
 
@@ -100,7 +101,7 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
             <p className="text-sm text-moss">Disponible après la validation des supports.</p>
           ) : vehicle.onSite ? (
             <div className="grid grid-cols-2 gap-2">
-              <a href={sitePath} target="_blank" rel="noopener" className="btn btn-ghost">
+              <a href={publicUrl(sitePath)} target="_blank" rel="noopener" className="btn btn-ghost">
                 Voir la fiche
               </a>
               <form action={siteAction.bind(null, vehicle.id, false)}>

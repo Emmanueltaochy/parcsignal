@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { requireOwner } from "@/lib/session";
 import { sitePath } from "@/domain/site/site";
+import { publicUrl } from "@/lib/publicUrl";
 import { saveSiteAction } from "./actions";
 
 export const metadata = { title: "Site du garage · ParcSignal" };
@@ -19,9 +20,12 @@ export default async function SiteSettingsPage({ searchParams }: { searchParams:
         Chaque VO que vous mettez en ligne apparaît sur votre site, avec ses photos, sa vidéo et ses caractéristiques. Les visiteurs vous appellent, vous écrivent
         sur WhatsApp ou demandent à être rappelés : tout arrive dans <Link href="/prospects" className="font-semibold underline">Prospects</Link>.
       </p>
-      <a href={sitePath(garage.slug)} target="_blank" rel="noopener" className="btn btn-accent">
+      <a href={publicUrl(sitePath(garage.slug))} target="_blank" rel="noopener" className="btn btn-accent">
         Voir mon site
       </a>
+      <p className="text-center text-sm text-moss">
+        Adresse à partager : <strong className="break-all">{publicUrl(sitePath(garage.slug)).replace(/^https?:\/\//, "")}</strong>
+      </p>
       <Link href="/reglages/site/pages" className="btn btn-ghost">
         Pages du site (présentation, financement, contact…)
       </Link>
