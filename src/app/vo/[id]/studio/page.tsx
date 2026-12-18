@@ -13,6 +13,8 @@ import { TextEditor } from "./TextEditor";
 import { generateAction, movePhotoAction, validateAction, videoAction } from "./actions";
 import { garageAccess } from "@/server/billing";
 import { can } from "@/domain/billing/access";
+import { bannerVariants, resolveBannerStyle } from "@/domain/render/bannerStyles";
+import { BannerPicker } from "./BannerPicker";
 
 export const metadata = { title: "Vérification · ParcSignal" };
 
@@ -30,7 +32,7 @@ const ERRORS: Record<string, string> = {
 export default async function StudioPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string; valide?: string }> }) {
   const { id } = await params;
   const { erreur, valide } = await searchParams;
-  const { vehicle } = await requireVehicle(id);
+  const { vehicle, membership } = await requireVehicle(id);
   const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId }, include: { brand: true } });
   const settings = parseGarageSettings(garage.settings);
   const [assets, photos, listing] = await Promise.all([
@@ -51,6 +53,16 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
   const videoAsset = assets.find((a) => a.kind === "VIDEO");
   const videoAllowed = can.video(await garageAccess(garage.id));
   const violations = (listing?.ruleViolations ?? []) as unknown as Violation[];
+  const picker = (
+    <BannerPicker
+      vehicleId={vehicle.id}
+      selected={resolveBannerStyle(vehicle.bannerStyle, garage.brand?.bannerStyle)}
+      garageDefault={resolveBannerStyle(null, garage.brand?.bannerStyle)}
+      landscape={bannerVariants(garage.brand?.templateSlug ?? "generic")[0] === "landscape"}
+      isOwner={membership.role === "OWNER"}
+      generated={assets.length > 0}
+    />
+  );
   const label = (v: string | null) => settings.views.find((x) => x.id === v)?.label ?? "Photo";
 
   return (
@@ -89,6 +101,7 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
       {assets.length === 0 ? (
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-line bg-white p-4">
           <p>Bannière, carrousel, story, affichette et texte sont créés en une fois. Le VO compte alors dans le quota du mois.</p>
+          {photos.length > 0 && picker}
           <form action={generateAction.bind(null, vehicle.id)}>
             <button className="btn btn-primary w-full text-lg">Créer les supports</button>
           </form>
@@ -112,8 +125,9 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
             <p className="rounded-2xl bg-amber-200 p-4 font-semibold">Plaques masquées : option active, mais le masquage automatique demande la clé IA. Les plaques restent visibles.</p>
           )}
 
-          <section aria-label="Bannière" className="flex flex-col gap-3">
+          <section id="banniere" aria-label="Bannière" className="flex flex-col gap-3">
             <h2 className="text-2xl font-extrabold">Bannière</h2>
+            {picker}
             {banners.map((b) =>
               b.url ? (
                 // eslint-disable-next-line @next/next/no-img-element

@@ -122,6 +122,8 @@ model Brand {
   templateSlug      String
   logoKey           String?
   bannerBackdropKey String? // décor fixe de la bannière
+  /// style de bannière par défaut des nouveaux VO : "signature" | "epure" | "impact" | "premium" | "promo"
+  bannerStyle       String  @default("signature")
   colors            Json    // { primary, secondary, accent, text, … }
   fonts             Json    // { display, body }
   fixedMentions     String[]
@@ -196,6 +198,11 @@ model Vehicle {
   /// Date de vente : un VO vendu reste affiché « Vendu » quelques jours sur le site.
   soldAt            DateTime?
   siteViews         Int           @default(0)
+  /** Style de bannière choisi pour ce VO (null : style par défaut du garage). */
+  bannerStyle       String?
+  /** Bannière en tête du carrousel sur les réseaux, et en tête de la galerie du site. */
+  bannerOnSocial    Boolean       @default(true)
+  bannerOnSite      Boolean       @default(true)
 
   plate             String?
   vin               String?

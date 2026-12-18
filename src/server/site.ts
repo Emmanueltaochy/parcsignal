@@ -74,6 +74,8 @@ export async function loadSiteVehicle(garageId: string, id: string) {
     images = await Promise.all(v.photos.filter((p) => p.storageKey).map((p) => s.displayUrl(p.storageKey, PUBLIC_TTL)));
   }
   const banner = done("BANNER")[0];
+  // Avec bannière (choix du vendeur) : elle ouvre la galerie de la fiche.
+  if (banner && v.bannerOnSite) images = [await s.displayUrl(banner.storageKey!, PUBLIC_TTL), ...images];
   const video = done("VIDEO")[0];
   return {
     vehicle: v,

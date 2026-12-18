@@ -63,3 +63,10 @@ export async function siteAction(vehicleId: string, on: boolean) {
   revalidatePath(path(vehicle.id));
   redirect(`${path(vehicle.id)}?${on ? "site=1" : "site=0"}`);
 }
+
+/** Avec ou sans bannière, au choix pour les réseaux et pour le site (les supports restent validés). */
+export async function bannerUseAction(vehicleId: string, target: "social" | "site", on: boolean) {
+  const { vehicle } = await requireVehicle(vehicleId);
+  await db.vehicle.update({ where: { id: vehicle.id }, data: target === "social" ? { bannerOnSocial: on } : { bannerOnSite: on } });
+  revalidatePath(`/vo/${vehicle.id}/publier`);
+}

@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { requireVehicle } from "@/server/vehicle";
 import { requestGeneration, requestVideo, saveEditedListing } from "@/server/studio";
 import type { Violation } from "@/domain/text/rules";
+import { isBannerStyle } from "@/domain/render/bannerStyles";
 
 const path = (id: string) => `/vo/${id}/studio`;
 
@@ -76,4 +77,18 @@ export async function videoAction(vehicleId: string) {
   const res = await requestVideo(vehicle.id);
   if ("error" in res) redirect(`${path(vehicle.id)}?erreur=video-${res.error}`);
   redirect(`${path(vehicle.id)}?video=1`);
+}
+
+/** Choix du style de bannière pour ce VO ; « par défaut » le retient aussi pour les prochains VO du garage. */
+export async function bannerStyleAction(vehicleId: string, style: string, asDefault: boolean) {
+  const { vehicle, membership } = await requireVehicle(vehicleId);
+  if (!isBannerStyle(style)) redirect(path(vehicle.id));
+  await db.vehicle.update({ where: { id: vehicle.id }, data: { bannerStyle: style } });
+  if (asDefault && membership.role === "OWNER") await db.brand.updateMany({ where: { garageId: vehicle.garageId }, data: { bannerStyle: style } });
+  // Supports déjà créés : on refait la bannière (le reste est en cache) et le VO repasse en vérification.
+  if (vehicle.generatedAt) {
+    const res = await requestGeneration(vehicle.id);
+    if ("error" in res) redirect(`${path(vehicle.id)}?erreur=${res.error}`);
+  }
+  redirect(`${path(vehicle.id)}?style=${style}#banniere`);
 }

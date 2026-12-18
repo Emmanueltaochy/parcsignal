@@ -35,6 +35,12 @@ test("site du garage : mise en ligne au choix, fiche publique, demande de rappel
   await page.goto(`/vo/${id}/publier`);
   await page.getByRole("button", { name: "Mettre en ligne sur le site" }).click();
   await expect(page.getByText("✓ En ligne sur votre site.")).toBeVisible();
+  // Bannière au choix : photos seules sur les réseaux, bannière sur le site.
+  const social = page.getByRole("group", { name: "Bannière sur les réseaux" });
+  await social.getByRole("button", { name: /Photos seules/ }).click();
+  await expect(social.getByRole("button", { name: /Photos seules/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Le carrousel ne montre que les photos.")).toBeVisible();
+  await expect(page.getByRole("group", { name: "Bannière sur le site" }).getByRole("button", { name: /Avec bannière/ })).toHaveAttribute("aria-pressed", "true");
 
   await page.goto("/site/nad-autos");
   await page.getByRole("link", { name: /RENAULT CLIO/ }).first().click();

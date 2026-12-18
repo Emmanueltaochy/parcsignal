@@ -21,11 +21,13 @@ import { locatePlates, maskBoxes } from "./plateMask";
 import { blurredFrame, plainJpeg } from "./render/carousel";
 import { renderImage, renderPdf } from "./render/browser";
 import { dataUrl } from "./render/html";
-import { nadAutosBanner, type NadVariant } from "./render/templates/nadAutos";
+import { nadAutosBanner } from "./render/templates/nadAutos";
 import { popCarBanner } from "./render/templates/popCar";
 import { poster } from "./render/templates/poster";
 import { STORY_STYLES, story } from "./render/templates/story";
-import type { TemplateInput } from "./render/templates/types";
+import type { RenderSpec, TemplateInput } from "./render/templates/types";
+import { styledBanner } from "./render/templates/styles";
+import { BANNER_SIZES, bannerVariants, resolveBannerStyle, type BannerStyle, type BannerVariant } from "@/domain/render/bannerStyles";
 import { storage } from "./storage";
 import { writeHook } from "./textAi";
 import { garageFacts, vehicleFacts } from "./vehicle";
@@ -50,7 +52,7 @@ type Ctx = Awaited<ReturnType<typeof loadContext>>;
 
 /** Supports à produire pour ce VO, selon le gabarit et les canaux du garage. */
 export function plannedAssets(templateSlug: string, settings: GarageSettings, photoIds: string[]): { kind: AssetKind; variant: string }[] {
-  const banners = templateSlug === "pop-car" ? ["landscape"] : ["4x5", "1x1"];
+  const banners = bannerVariants(templateSlug);
   const carousel = photoIds.slice(0, Math.max(0, settings.carouselMax - 1));
   return [
     ...banners.map((variant) => ({ kind: "BANNER" as const, variant })),
@@ -98,6 +100,12 @@ export async function requestGeneration(vehicleId: string): Promise<{ ok: true }
   await db.vehicle.update({ where: { id: vehicleId }, data: { validatedAt: null, validatedById: null } });
   await (await getQueue()).add("generate", { vehicleId }, { attempts: 1 });
   return { ok: true };
+}
+
+/** Bannière dans le style choisi : « Signature » = gabarit propre au garage, sinon un style construit sur sa charte. */
+function bannerSpec(slug: string, style: BannerStyle, input: TemplateInput, variant: BannerVariant): RenderSpec {
+  if (style !== "signature") return styledBanner(style, input, variant);
+  return slug === "pop-car" ? popCarBanner(input) : nadAutosBanner(input, variant === "landscape" ? "4x5" : variant);
 }
 
 const hash = (v: unknown) => createHash("sha256").update(JSON.stringify(v)).digest("hex").slice(0, 16);
@@ -233,14 +241,15 @@ export async function generateAll(vehicleId: string) {
       const { input, inputKey } = await getInput();
       const photoId = asset.kind === "CAROUSEL_ITEM" ? asset.variant.split("-").slice(1).join("-") : null;
       const photo = photoId ? vehicle.photos.find((p) => p.id === photoId) : null;
-      const inputHash = hash({ inputKey, kind: asset.kind, variant: asset.variant, photo: photo?.dhash, ig: settings.channels.instagram });
+      const style = asset.kind === "BANNER" ? resolveBannerStyle(vehicle.bannerStyle, garage.brand?.bannerStyle) : undefined;
+      const inputHash = hash({ inputKey, kind: asset.kind, variant: asset.variant, photo: photo?.dhash, ig: settings.channels.instagram, style });
       if (asset.status === "DONE" && asset.inputHash === inputHash && asset.storageKey) continue;
 
       let body: Buffer;
       let ext = "jpg";
       let type = "image/jpeg";
       if (asset.kind === "BANNER") {
-        const spec = slug === "pop-car" ? popCarBanner(input) : nadAutosBanner(input, asset.variant as NadVariant);
+        const spec = bannerSpec(slug, style!, input, asset.variant as BannerVariant);
         body = await renderImage(spec.html, {
           width: spec.width,
           height: spec.height,
@@ -379,4 +388,32 @@ export async function generateVideo(vehicleId: string) {
     console.error("[studio] vidéo en échec", e);
     await db.asset.update({ where: { id: asset.id }, data: { status: "FAILED", error: "La vidéo n’a pas pu être créée." } });
   }
+}
+
+/**
+ * Aperçu d'un style de bannière pour ce VO (petite image, gardée en cache tant que rien ne change).
+ * Sert au choix du style sur l'écran de vérification, avant ou après la création des supports.
+ */
+let previewQueue: Promise<unknown> = Promise.resolve();
+export async function bannerPreview(vehicleId: string, style: BannerStyle): Promise<Buffer> {
+  const ctx = await loadContext(vehicleId);
+  const slug = ctx.garage.brand?.templateSlug ?? "generic";
+  const variant = bannerVariants(slug)[0]!;
+  const s = storage();
+  // Un rendu à la fois dans le processus web (Chromium partagé, mémoire comptée).
+  const run = previewQueue.then(async () => {
+    const { input, inputKey } = await templateInput(ctx, 1200);
+    const key = `garages/${ctx.garage.id}/vehicles/${vehicleId}/previews/${style}-${hash({ inputKey, style, variant })}.jpg`;
+    try {
+      return await s.get(key);
+    } catch {
+      const spec = bannerSpec(slug, style, input, variant);
+      const width = Math.round(560 * (spec.width / BANNER_SIZES[variant].w));
+      const jpeg = await renderImage(spec.html, { width: spec.width, height: spec.height, outputWidth: width, format: "jpeg", quality: 80 });
+      await s.put(key, jpeg, "image/jpeg");
+      return jpeg;
+    }
+  });
+  previewQueue = run.catch(() => undefined);
+  return run;
 }

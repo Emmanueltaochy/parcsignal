@@ -11,6 +11,7 @@ import { AutoRefresh } from "../studio/AutoRefresh";
 import { boostAction, cancelAction, publishAction, retryAction, siteAction } from "./actions";
 import { siteState, vehicleSitePath } from "@/domain/site/site";
 import { BOOST_DEFAULTS } from "@/domain/ads/boost";
+import { BannerToggle } from "./BannerToggle";
 
 export const metadata = { title: "Publier · ParcSignal" };
 
@@ -111,6 +112,7 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
               <button className="btn btn-primary">Mettre en ligne sur le site</button>
             </form>
           )}
+          {garage.siteEnabled && <BannerToggle vehicleId={vehicle.id} target="site" on={vehicle.bannerOnSite} label="Bannière sur le site" />}
         </div>
         <div className="grid grid-cols-2 gap-2">
           <Link href={`/vo/${vehicle.id}/kits?canal=leboncoin`} className="btn btn-ghost">
@@ -120,7 +122,11 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
             Marketplace (à copier)
           </Link>
         </div>
-        <h3 className="text-lg font-bold">Réseaux sociaux</h3>
+        <div className="flex flex-col gap-2 rounded-2xl border-2 border-line bg-white p-4">
+          <span className="font-semibold">Réseaux sociaux</span>
+          <BannerToggle vehicleId={vehicle.id} target="social" on={vehicle.bannerOnSocial} label="Bannière sur les réseaux" />
+          <span className="text-sm text-moss">{vehicle.bannerOnSocial ? "La bannière ouvre le carrousel, puis les photos." : "Le carrousel ne montre que les photos."}</span>
+        </div>
       </section>
 
       {!vehicle.validatedAt ? (

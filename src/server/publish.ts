@@ -58,7 +58,7 @@ export async function schedulePublications(
   return { ok: true, count: plan.length };
 }
 
-async function mediaFor(vehicleId: string, channel: PublicationChannel, garageSlug: string): Promise<string[]> {
+async function mediaFor(vehicleId: string, channel: PublicationChannel, garageSlug: string, withBanner = true): Promise<string[]> {
   const assets = await db.asset.findMany({ where: { vehicleId, status: "DONE", kind: { in: ["BANNER", "CAROUSEL_ITEM", "STORY"] } } });
   const s = storage();
   const url = (k: string) => s.signedUrl(k, 24 * 3600);
@@ -72,7 +72,8 @@ async function mediaFor(vehicleId: string, channel: PublicationChannel, garageSl
   const pref = channel === "INSTAGRAM_FEED" ? ["4x5", "1x1"] : garageSlug === "pop-car" ? ["landscape", "4x5"] : ["4x5", "1x1", "landscape"];
   const banner = pref.map((v) => banners.find((b) => b.variant === v)).find(Boolean) ?? banners[0];
   const items = assets.filter((a) => a.kind === "CAROUSEL_ITEM").sort((a, b) => a.variant.localeCompare(b.variant));
-  const keys = [banner, ...items].filter((a) => a?.storageKey).map((a) => a!.storageKey!);
+  // « Photos seules » : le vendeur a choisi de publier sans bannière sur les réseaux.
+  const keys = [withBanner ? banner : undefined, ...items].filter((a) => a?.storageKey).map((a) => a!.storageKey!);
   if (keys.length === 0) throw new MetaError("Aucune image prête à publier.", null, false, false);
   return Promise.all(keys.slice(0, 10).map(url));
 }
@@ -91,7 +92,7 @@ export async function runPublication(publicationId: string): Promise<void> {
     const conn = await metaConnection(v.garageId);
     if (!conn || conn.status !== "active") throw new MetaError("Facebook n'est pas connecté : connectez-le dans les réglages.", null, false, true);
     const target: Target = { fbPageId: conn.fbPageId, igUserId: conn.igUserId, token: openToken(conn.accessTokenEnc) };
-    const media = await mediaFor(v.id, pub.channel, v.garage.slug);
+    const media = await mediaFor(v.id, pub.channel, v.garage.slug, v.bannerOnSocial);
     const text = v.listingText?.body ?? "";
     const m = metaPublisher();
     let res: Published;
