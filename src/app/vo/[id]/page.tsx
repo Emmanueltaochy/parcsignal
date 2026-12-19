@@ -28,6 +28,7 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
   const missing = missingForGeneration(facts, garage.textTemplate?.body ?? "", garageFacts(garage));
   const viewCount = parseGarageSettings(garage.settings).views.length;
   const photoCount = await db.photo.count({ where: { vehicleId: vehicle.id, NOT: { storageKey: "" } } });
+  const spinKinds = (await db.spin.findMany({ where: { vehicleId: vehicle.id, frameCount: { gt: 0 } }, select: { kind: true } })).map((s) => s.kind);
   const notice = plaque ? NOTICES[plaque] : undefined;
   const title = [vehicle.make, vehicle.model].filter(Boolean).join(" ") || "Fiche sans nom";
   const leads = vehicle.onSite ? await db.lead.groupBy({ by: ["kind"], where: { vehicleId: vehicle.id }, _count: true }) : [];
@@ -99,6 +100,9 @@ export default async function VehiclePage({ params, searchParams }: { params: Pr
         )}
         <Link href={`/vo/${vehicle.id}/photos`} className={`btn mt-3 w-full ${missing.length === 0 ? "btn-primary" : "btn-ghost"}`}>
           Photos ({photoCount}/{viewCount})
+        </Link>
+        <Link href={`/vo/${vehicle.id}/360`} className="btn btn-ghost mt-3 w-full">
+          {spinKinds.length > 0 ? `Vue 360° ✓ (${spinKinds.includes("INTERIOR") ? "extérieur + intérieur" : "extérieur"})` : "Vue 360° (une vidéo de 30 s)"}
         </Link>
         {photoCount > 0 && missing.length === 0 && (
           <Link href={`/vo/${vehicle.id}/studio`} className="btn btn-ghost mt-3 w-full">

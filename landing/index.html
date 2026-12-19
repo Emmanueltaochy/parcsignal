@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ParcSignal — Arrivé ce matin, en ligne ce soir | Le studio des marchands VO</title>
+<title>ParcSignal — Arrivé à 9 h, en ligne à 9 h 10 | Le studio des marchands VO</title>
 <meta name="description" content="Scannez la plaque, prenez 10 photos au téléphone : ParcSignal prépare bannière, story, vidéo, affichette, texte d’annonce et fiche sur le site de votre garage. Essai gratuit 14 jours, sans carte bancaire.">
 <meta name="theme-color" content="#20252a">
-<meta property="og:title" content="ParcSignal — Arrivé ce matin. En ligne ce soir.">
+<meta property="og:title" content="ParcSignal — Arrivé à 9 h. En ligne à 9 h 10.">
 <meta property="og:description" content="De la plaque à la publication, au téléphone, aux couleurs de votre garage.">
 <meta property="og:image" content="clio-banniere.webp">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2320252a'/%3E%3Cpath d='M8 23 14 9M14 23 20 9M20 23 26 9' stroke='%23c4f172' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -209,6 +209,8 @@ section{padding:clamp(72px,10vw,128px) 0;position:relative}
 .fast span{background:var(--forest);color:var(--lime)}
 .in .manual span:nth-child(1){flex-basis:22%}.in .manual span:nth-child(2){flex-basis:20%;transition-delay:.15s}.in .manual span:nth-child(3){flex-basis:24%;transition-delay:.3s}.in .manual span:nth-child(4){flex-basis:18%;transition-delay:.45s}.in .manual span:nth-child(5){flex-basis:16%;transition-delay:.6s}
 .in .fast span{flex-basis:12%;transition-delay:1s}
+.fast i{flex:1;display:flex;align-items:center;padding:0 14px;font-style:normal;font-size:14px;font-weight:700;color:var(--lime);line-height:1.2;opacity:0;transition:opacity .6s 1.6s}
+.in .fast i{opacity:1}
 .legend{display:none;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:13.5px;color:var(--muted)}
 .fine{font-size:13.5px;color:var(--muted);margin-top:22px}
 .dark .fine,.night .fine,.forest .fine{color:#a9b4ae}
@@ -636,7 +638,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
  <div class="wrap">
   <div>
    <span class="pill" data-r><b>Nouveau</b>Le site vitrine de votre garage, généré avec votre stock</span>
-   <h1 id="h1" data-r><span>Arrivé ce matin.</span><span class="hl">En ligne ce soir.</span></h1>
+   <h1 id="h1" data-r><span>Arrivé à 9 h.</span><span class="hl">En ligne à 9 h 10.</span></h1>
    <p class="lead" data-r="2">Scannez la plaque et faites le tour du véhicule avec votre téléphone. ParcSignal prépare la bannière à vos couleurs, la story, la vidéo, l’affichette, le texte d’annonce et la fiche sur votre site. Vous relisez, vous choisissez où publier.</p>
    <div class="cta" data-r="3">
     <a class="btn" href="#essai">Essayer gratuitement 14 jours <svg class="ic" aria-hidden="true"><use href="#i-send"/></svg></a>
@@ -787,7 +789,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
    </div>
    <div class="bar">
     <h3><span class="hl">Avec ParcSignal, au téléphone</span> <em style="color:var(--lime)">quelques minutes</em></h3>
-    <div class="track fast"><span>Plaque + photos + relecture</span></div>
+    <div class="track fast"><span aria-hidden="true"></span><i>Plaque + photos + relecture</i></div>
     <div class="legend"><span>Scan de la plaque · 10 photos guidées · relecture · « Tout est bon ✓ »</span></div>
    </div>
   </div>

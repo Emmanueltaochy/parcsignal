@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { publicUrl } from "@/lib/publicUrl";
 import { storage } from "./storage";
+import { listSpins } from "./spin";
 import { parseGarageSettings } from "@/domain/garage/settings";
 import { siteState, siteTheme, type SiteState } from "@/domain/site/site";
 import type { LeadKind } from "@/generated/prisma/client";
@@ -87,6 +88,7 @@ export async function loadSiteVehicle(garageId: string, id: string) {
     bannerShareUrl: banner ? absolute(await s.signedUrl(banner.storageKey!, PUBLIC_TTL)) : null,
     videoUrl: video ? await s.displayUrl(video.storageKey!, PUBLIC_TTL) : null,
     description: v.listingText?.body ?? null,
+    spins: await listSpins(v, PUBLIC_TTL),
   };
 }
 

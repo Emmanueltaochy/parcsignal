@@ -11,6 +11,7 @@ import { STATE_BADGE, VehicleCard } from "@/components/site/VehicleCard";
 import { TrackedLink } from "@/components/site/Track";
 import { MapIcon, PhoneIcon, WhatsAppIcon } from "@/components/site/Icons";
 import { LeadForm } from "./LeadForm";
+import { SpinGallery } from "@/components/SpinViewer";
 import { CustomPage, customPageMetadata } from "./CustomPage";
 
 type Props = { params: Promise<{ garage: string; vo: string }>; searchParams: Promise<{ apercu?: string }> };
@@ -100,6 +101,12 @@ export default async function SiteVehicle({ params, searchParams }: Props) {
 
       <div className="mx-auto grid max-w-6xl gap-6 px-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <section aria-label="Photos" className="flex flex-col gap-3">
+          {data.spins.length > 0 && (
+            <div aria-label="Vue 360°" className="flex flex-col gap-2">
+              <h2 className="sr-only">Vue 360°</h2>
+              <SpinGallery spins={data.spins} alt={name} className="rounded-2xl" />
+            </div>
+          )}
           <div className="relative">
             <div className="site-gallery flex overflow-x-auto rounded-2xl bg-black/5" tabIndex={0} aria-label="Galerie photos, faites glisser">
               {data.images.length === 0 && <div className="flex aspect-[4/5] w-full items-center justify-center">Photos bientôt disponibles</div>}

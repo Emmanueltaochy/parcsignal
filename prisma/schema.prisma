@@ -246,6 +246,7 @@ model Vehicle {
   plateLookup       PlateLookup?  @relation(fields: [plateLookupId], references: [id])
 
   photos            Photo[]
+  spins             Spin[]
   assets            Asset[]
   listingText       ListingText?
   publications      Publication[]
@@ -254,6 +255,25 @@ model Vehicle {
 
   @@index([garageId, generatedAt])
   @@index([garageId, status])
+}
+
+enum SpinKind {
+  EXTERIOR
+  INTERIOR
+}
+
+/// Vue 360° : images extraites d'une vidéo, clés `spinFrameKey(…, index)` de 0 à frameCount-1.
+model Spin {
+  id         String   @id @default(cuid())
+  vehicleId  String
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  kind       SpinKind
+  frameCount Int
+  width      Int
+  height     Int
+  createdAt  DateTime @default(now())
+
+  @@unique([vehicleId, kind])
 }
 
 enum PhotoSource {

@@ -80,6 +80,7 @@ export default async function DashboardPage({ searchParams }: Props) {
     take: 300,
     include: {
       photos: { orderBy: { position: "asc" }, take: 1, select: { storageKey: true } },
+      spins: { where: { frameCount: { gt: 0 } }, select: { kind: true } },
       publications: { where: { status: "PUBLISHED" }, orderBy: { updatedAt: "desc" }, take: 1, select: { updatedAt: true } },
     },
   });
@@ -267,14 +268,21 @@ export default async function DashboardPage({ searchParams }: Props) {
                   return (
                     <li key={v.id}>
                       <Link href={`/vo/${v.id}`} className="flex min-h-20 items-center gap-3 rounded-2xl border-2 border-line bg-white p-2 pr-4">
-                        {thumb ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={thumb} alt="" className="h-16 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
-                        ) : (
-                          <span className="flex h-16 w-20 shrink-0 items-center justify-center rounded-xl bg-mist text-2xl" aria-hidden>
-                            🚗
-                          </span>
-                        )}
+                        <span className="relative shrink-0">
+                          {thumb ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={thumb} alt="" className="h-16 w-20 rounded-xl object-cover" loading="lazy" />
+                          ) : (
+                            <span className="flex h-16 w-20 items-center justify-center rounded-xl bg-mist text-2xl" aria-hidden>
+                              🚗
+                            </span>
+                          )}
+                          {v.spins.length > 0 && (
+                            <span className="absolute bottom-1 left-1 rounded-md bg-black/70 px-1.5 text-[11px] font-extrabold text-white" title="Vue 360° disponible">
+                              360°
+                            </span>
+                          )}
+                        </span>
                         <span className="min-w-0 flex-1">
                           <span className="block truncate text-lg font-bold">{[v.make, v.model].filter(Boolean).join(" ") || "Fiche sans nom"}</span>
                           <span className="block truncate text-sm text-ink/70">
