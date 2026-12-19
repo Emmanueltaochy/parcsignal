@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { REFERRAL } from "@/domain/referral/referral";
 import { redirect } from "next/navigation";
 import { services } from "@/lib/env";
 import { currentMembership } from "@/lib/session";
@@ -34,6 +35,11 @@ export default async function SubscriptionPage({ searchParams }: { searchParams:
       </Link>
       <h1 className="text-3xl font-extrabold">Abonnement</h1>
       {services.stripe !== "live" && <p className="rounded-2xl bg-mist p-4">Mode démo : le paiement est simulé.</p>}
+      {garage.referredById && (
+        <p className="rounded-2xl bg-lime/40 p-4 font-semibold">
+          Parrainage : −{REFERRAL.refereeDiscountPercent} % sur votre abonnement pendant {REFERRAL.refereeDiscountMonths} mois, appliqués au paiement.
+        </p>
+      )}
       {ok && <p role="status" className="rounded-2xl bg-lime p-4 font-semibold">✓ Merci ! Votre formule est active.</p>}
       {demo && <p role="status" className="rounded-2xl bg-mist p-4">Le portail de paiement n’existe pas en mode démo.</p>}
 

@@ -38,6 +38,12 @@ const schema = z.object({
   STRIPE_PRICE_PARC: optional,
   /** Taux de TVA Stripe par territoire : « RE=txr_…,FR=txr_… » */
   STRIPE_TAX_RATES: optional,
+  /** Coupon « −10 % pendant 12 mois » du filleul ; sans lui, ParcSignal crée « parrainage-10 ». */
+  STRIPE_REFERRAL_COUPON: optional,
+  /** Identité de la société qui édite ParcSignal (relevés d'autofacturation du parrainage). */
+  PLATFORM_LEGAL_NAME: optional,
+  PLATFORM_ADDRESS: optional,
+  PLATFORM_SIRET: optional,
   /** E-mails des administrateurs ParcSignal (tableau des coûts), séparés par des virgules. */
   SUPERADMIN_EMAILS: optional,
 });

@@ -6,7 +6,7 @@
 import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { PrismaClient } from "../src/generated/prisma/client";
+import { PrismaClient, type Prisma } from "../src/generated/prisma/client";
 import { DEFAULT_SETTINGS, POPCAR_SETTINGS } from "../src/domain/garage/settings";
 import { normalizeTemplate, pilotGarageFacts, pilotRules, type PilotGarageJson } from "../src/domain/garage/pilots";
 import type { Rule } from "../src/domain/text/rules";
@@ -23,7 +23,10 @@ const DEMO_EMAIL = process.env.SEED_DEMO_EMAIL ?? "demo@parcsignal.test";
 
 async function upsertGarage(input: {
   slug: string;
-  data: Omit<Parameters<typeof db.garage.create>[0]["data"], "slug">;
+  data: Pick<
+    Prisma.GarageUncheckedCreateInput,
+    "name" | "city" | "postalAddress" | "phone" | "slogan" | "openingHours" | "openingHoursShort" | "accessDirections" | "wazeQuery" | "settings"
+  >;
   brand: { templateSlug: string; colors: object; fonts: object; fixedMentions: string[] };
   textTemplate: string;
   rules: Rule[];

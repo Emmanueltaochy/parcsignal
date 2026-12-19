@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { signOut } from "@/auth";
 import { currentMembership } from "@/lib/session";
 import { switchGarage } from "./actions";
@@ -25,17 +26,8 @@ export default async function HomePage() {
     await signOut({ redirectTo: "/connexion" });
   }
 
-  if (!membership) {
-    return (
-      <main className="mx-auto flex max-w-md flex-col gap-4 px-5 py-12">
-        <h1 className="text-3xl font-extrabold">Bienvenue</h1>
-        <p>Votre compte n’est rattaché à aucun garage. Demandez une invitation au propriétaire du garage.</p>
-        <form action={logout}>
-          <button className="btn-ghost">Se déconnecter</button>
-        </form>
-      </main>
-    );
-  }
+  // Pas encore de garage : inscription (avec le parrain s'il y en a un). Un employé invité a déjà son garage.
+  if (!membership) redirect("/bienvenue");
 
   const garage = await db.garage.findUniqueOrThrow({
     where: { id: membership.garageId },
@@ -167,9 +159,15 @@ export default async function HomePage() {
       </section>
 
       {membership.role === "OWNER" && (
-        <Link href="/reglages" className="btn-ghost">
-          ⚙️ Réglages du garage
-        </Link>
+        <>
+          <Link href="/parrainage" className="btn-ghost justify-between">
+            <span>🤝 Parrainage</span>
+            <span className="text-base font-normal">20 % reversés chaque mois</span>
+          </Link>
+          <Link href="/reglages" className="btn-ghost">
+            ⚙️ Réglages du garage
+          </Link>
+        </>
       )}
     </main>
   );

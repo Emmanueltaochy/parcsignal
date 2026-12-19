@@ -5,9 +5,10 @@ import { db } from "@/lib/db";
 import { env, services } from "@/lib/env";
 import { accessFor, type Access } from "@/domain/billing/access";
 import { PLANS, TRIAL_DAYS, monthRange, quotaState, type PlanId } from "@/domain/billing/plans";
+import { REFERRAL } from "@/domain/referral/referral";
 
 let client: Stripe | undefined;
-function stripe(): Stripe {
+export function stripe(): Stripe {
   if (!env.STRIPE_SECRET_KEY) throw new Error("Stripe non configuré");
   return (client ??= new Stripe(env.STRIPE_SECRET_KEY));
 }
@@ -56,6 +57,12 @@ export async function startCheckout(garage: Garage, plan: PlanId, email: string)
   const sub = await ensureSubscription(garage.id);
   if (services.stripe !== "live") {
     await db.subscription.update({ where: { garageId: garage.id }, data: { plan, status: "active", trialEndsAt: null, currentPeriodEnd: new Date(Date.now() + 30 * 86_400_000) } });
+    // Démo : un premier mois « payé », avec la remise filleul, pour voir la commission du parrain.
+    if (garage.referredById) {
+      const { recordCommission } = await import("./referral");
+      const baseCents = Math.round(PLANS[plan].priceEur * 100 * (1 - REFERRAL.refereeDiscountPercent / 100));
+      await recordCommission({ refereeId: garage.id, invoiceId: `demo_${garage.id}_${Date.now()}`, baseCents, paidAt: new Date() });
+    }
     return "/abonnement?ok=1";
   }
   const price = priceIdFor(plan);
@@ -74,8 +81,11 @@ export async function startCheckout(garage: Garage, plan: PlanId, email: string)
   }
   const taxRate = taxRateIdFor(garage.country);
   const trialEnd = sub.status === "trialing" && sub.trialEndsAt && sub.trialEndsAt.getTime() > Date.now() + 49 * 3600_000 ? Math.floor(sub.trialEndsAt.getTime() / 1000) : undefined;
+  // Filleul : −10 % pendant 12 mois (coupon Stripe).
+  const discounts = garage.referredById ? [{ coupon: await (await import("./referral")).referralCouponId() }] : undefined;
   const session = await s.checkout.sessions.create({
     mode: "subscription",
+    discounts,
     customer: customerId,
     line_items: [{ price, quantity: 1, tax_rates: taxRate ? [taxRate] : undefined }],
     subscription_data: { metadata: { garageId: garage.id }, trial_end: trialEnd },
@@ -149,6 +159,9 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<void> {
       if (id) await syncSubscription(await stripe().subscriptions.retrieve(typeof id === "string" ? id : id.id));
       break;
     }
+    case "invoice.paid":
+      await (await import("./referral")).handleInvoicePaid(event.data.object);
+      break;
     default:
       break;
   }

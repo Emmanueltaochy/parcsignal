@@ -90,6 +90,21 @@ model Garage {
   settings         Json
   createdAt        DateTime @default(now())
 
+  /// Parrainage : code du lien à partager (https://app.parcsignal.com/parrain/<code>).
+  referralCode          String?   @unique
+  /// Garage parrain (le filleul paie 10 % de moins, le parrain touche une commission).
+  referredById          String?
+  referredBy            Garage?   @relation("Parrainage", fields: [referredById], references: [id], onDelete: SetNull)
+  referees              Garage[]  @relation("Parrainage")
+  referredAt            DateTime?
+  /// Compte Stripe Connect (Express) qui reçoit les commissions.
+  connectAccountId      String?   @unique
+  connectReady          Boolean   @default(false)
+  /// Accord d'autofacturation : ParcSignal établit les factures de commission au nom du parrain.
+  selfBillingAcceptedAt DateTime?
+  commissionsEarned     ReferralCommission[] @relation("CommissionParrain")
+  commissionsGenerated  ReferralCommission[] @relation("CommissionFilleul")
+
   brand              Brand?
   textTemplate       TextTemplate?
   rules              GarageRule[]
@@ -412,6 +427,40 @@ model Subscription {
   trialEndsAt          DateTime?
   currentPeriodEnd     DateTime?
   updatedAt            DateTime  @updatedAt
+}
+
+enum CommissionStatus {
+  /// En attente : le parrain n'a pas encore relié son compte, ou les fonds ne sont pas disponibles.
+  PENDING
+  PAID
+  FAILED
+  /// Annulée (facture du filleul remboursée).
+  CANCELED
+}
+
+/// Une commission par facture payée du filleul (12 au plus par filleul).
+model ReferralCommission {
+  id                String           @id @default(cuid())
+  referrerId        String
+  referrer          Garage           @relation("CommissionParrain", fields: [referrerId], references: [id], onDelete: Cascade)
+  refereeId         String
+  referee           Garage           @relation("CommissionFilleul", fields: [refereeId], references: [id], onDelete: Cascade)
+  /// Facture Stripe du filleul (ou « demo_… » en mode démo) : une seule commission par facture.
+  invoiceId         String           @unique
+  /// Montant HT payé par le filleul, en centimes.
+  baseCents         Int
+  amountCents       Int
+  currency          String           @default("eur")
+  /// Mois de la facture du filleul, « 2026-12 ».
+  period            String
+  status            CommissionStatus @default(PENDING)
+  transferId        String?
+  error             String?
+  createdAt         DateTime         @default(now())
+  paidAt            DateTime?
+
+  @@index([referrerId, createdAt])
+  @@index([refereeId])
 }
 
 enum CostKind {
