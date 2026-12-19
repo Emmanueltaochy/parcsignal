@@ -1,4 +1,6 @@
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { LOGIN_EMAIL_COOKIE } from "./email";
 import { auth, googleEnabled, signIn } from "@/auth";
 
 export const metadata = { title: "Connexion · ParcSignal" };
@@ -8,7 +10,9 @@ export default async function ConnexionPage() {
 
   async function emailSignIn(formData: FormData) {
     "use server";
-    await signIn("nodemailer", { email: String(formData.get("email") ?? ""), redirectTo: "/" });
+    const email = String(formData.get("email") ?? "").trim().toLowerCase();
+    (await cookies()).set(LOGIN_EMAIL_COOKIE, email, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 20 * 60, path: "/connexion" });
+    await signIn("nodemailer", { email, redirectTo: "/" });
   }
 
   async function googleSignIn() {
@@ -21,7 +25,7 @@ export default async function ConnexionPage() {
       <header>
         <p className="text-sm font-bold tracking-widest text-moss">{"/// PARCSIGNAL"}</p>
         <h1 className="mt-2 text-3xl font-extrabold">Connexion</h1>
-        <p className="mt-2 text-ink/80">Recevez un lien par e-mail. Pas de mot de passe.</p>
+        <p className="mt-2 text-ink/80">Recevez un code par e-mail. Pas de mot de passe.</p>
       </header>
 
       <form action={emailSignIn} className="flex flex-col gap-4">
@@ -38,7 +42,7 @@ export default async function ConnexionPage() {
           />
         </label>
         <button type="submit" className="btn-primary">
-          Recevoir mon lien
+          Recevoir mon code
         </button>
       </form>
 

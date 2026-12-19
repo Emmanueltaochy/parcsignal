@@ -3,22 +3,23 @@ import { readFile } from "node:fs/promises";
 
 const SERVER_LOG = process.env.SERVER_LOG ?? "server.log";
 
-/** Connexion par lien magique en mode démo : le lien est lu dans le journal du serveur. */
+/** Connexion par code en mode démo : le code est lu dans le journal du serveur, puis tapé comme dans la webapp. */
 export async function login(page: Page, email = "demo@parcsignal.test") {
   const before = (await readFile(SERVER_LOG, "utf8")).length;
   await page.goto("/connexion");
   await page.getByLabel("Votre e-mail").fill(email);
-  await page.getByRole("button", { name: "Recevoir mon lien" }).click();
+  await page.getByRole("button", { name: "Recevoir mon code" }).click();
   await expect(page.getByRole("heading", { name: "Regardez vos e-mails" })).toBeVisible();
-  let link: string | undefined;
+  let code: string | undefined;
   await expect
     .poll(async () => {
       const log = (await readFile(SERVER_LOG, "utf8")).slice(before);
-      link = [...log.matchAll(/^(http\S+\/api\/auth\/callback\/nodemailer\S+)$/gm)].at(-1)?.[1];
-      return link;
+      code = [...log.matchAll(/Lien de connexion pour \S+ \(code (\d{6})\)/g)].at(-1)?.[1];
+      return code;
     })
     .toBeTruthy();
-  await page.goto(link!);
+  await page.getByLabel("Code reçu").fill(code!);
+  await page.getByRole("button", { name: "Me connecter" }).click();
 }
 
 /** Repart d'un parc vide pour les garages de démonstration. Jamais en production. */
