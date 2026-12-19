@@ -65,13 +65,14 @@ export function PlateScanner({ onPlate }: { onPlate: (plate: string, alternative
         const canvas = preparePlateImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh);
         const found = await readPlate(canvas);
         setTries((t) => t + 1);
-        // Un caractère mal lu donne une autre plaque valide (donc une autre voiture) :
-        // on attend deux lectures identiques avant de la proposer.
-        if (found[0] && found[0] === lastRead.current) {
-          onPlate(found[0], found.slice(1));
+        const best = found[0];
+        // Un caractère mal lu donne une autre plaque valide (donc une autre voiture) : on ne
+        // retient une plaque que lue deux fois à l'identique, sur la même image ou d'une image à l'autre.
+        if (best && (best.votes >= 2 || best.plate === lastRead.current)) {
+          onPlate(best.plate, found.slice(1).map((f) => f.plate));
           stop();
         } else {
-          lastRead.current = found[0] ?? null;
+          lastRead.current = best?.plate ?? null;
         }
       } finally {
         busy.current = false;
@@ -83,7 +84,7 @@ export function PlateScanner({ onPlate }: { onPlate: (plate: string, alternative
   async function fromPhoto(file: File) {
     const img = await createImageBitmap(file);
     const found = await readPlate(preparePlateImage(img, 0, 0, img.width, img.height));
-    if (found[0]) onPlate(found[0], found.slice(1));
+    if (found[0]) onPlate(found[0].plate, found.slice(1).map((f) => f.plate));
     else setStatus("unsupported");
   }
 
