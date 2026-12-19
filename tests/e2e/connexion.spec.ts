@@ -18,7 +18,7 @@ test("un mauvais code est refusé sans connecter", async ({ page }) => {
   await expect(page.getByText("demo@parcsignal.test")).toBeVisible();
   await page.getByLabel("Code reçu").fill("000000");
   await page.getByRole("button", { name: "Me connecter" }).click();
-  await expect(page.getByRole("alert")).toContainText("Code incorrect ou expiré");
+  await expect(page.getByRole("alert").filter({ hasText: "Code incorrect ou expiré" })).toBeVisible();
   await page.goto("/");
   await expect(page).toHaveURL(/\/connexion$/);
 });
