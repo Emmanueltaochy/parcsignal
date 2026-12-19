@@ -3,6 +3,7 @@ import "./globals.css";
 import { DemoBanner } from "@/components/DemoBanner";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { HideOnPublicSite } from "@/components/HideOnPublicSite";
+import { AppNav } from "@/components/app/AppNav";
 
 export const metadata: Metadata = {
   title: "ParcSignal",
@@ -26,6 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <DemoBanner />
         </HideOnPublicSite>
         {children}
+        <AppNav />
         <ServiceWorker />
       </body>
     </html>

@@ -50,7 +50,7 @@ function timing(pubs: { status: string; scheduledAt: Date }[]) {
 export default async function PublishPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; erreur?: string; boost?: string; site?: string }> }) {
   const { id } = await params;
   const { ok, erreur, boost, site } = await searchParams;
-  const { vehicle, membership } = await requireVehicle(id);
+  const { vehicle, membership } = await requireVehicle(id, "publish");
   const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId } });
   const settings = parseGarageSettings(garage.settings);
   const conn = await metaConnection(garage.id);
@@ -189,8 +189,8 @@ export default async function PublishPage({ params, searchParams }: { params: Pr
 
       {pubs.length > 0 && (
         <section aria-label="Publications" className="flex flex-col gap-2">
-          <h2 className="text-xl font-bold">Suivi</h2>
-          <ul className="flex flex-col gap-2">
+          <h2 id="suivi" className="text-xl font-bold">Suivi</h2>
+          <ul aria-labelledby="suivi" className="flex flex-col gap-2">
             {pubs.map((p) => (
               <li key={p.id} className="flex flex-col gap-1 rounded-2xl border-2 border-line bg-white p-3">
                 <div className="flex items-center justify-between gap-3">

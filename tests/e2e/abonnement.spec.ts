@@ -40,7 +40,7 @@ test("équipe : une place en Pro, trois en Parc", async ({ page }) => {
 
   await page.goto("/reglages/equipe");
   await expect(page.getByText("1 / 3 utilisateurs")).toBeVisible();
-  await page.getByLabel("Ajouter un vendeur").fill("vendeur.e2e@parcsignal.test");
+  await page.getByLabel("Ajouter un employé").fill("vendeur.e2e@parcsignal.test");
   await page.getByRole("button", { name: "Ajouter" }).click();
   await expect(page.getByText(/✓ Ajouté/)).toBeVisible();
   await expect(page.getByText("2 / 3 utilisateurs")).toBeVisible();

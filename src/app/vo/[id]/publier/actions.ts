@@ -10,7 +10,7 @@ import { boostPublication } from "@/server/boost";
 const path = (id: string) => `/vo/${id}/publier`;
 
 export async function publishAction(vehicleId: string, form: FormData) {
-  const { userId, vehicle } = await requireVehicle(vehicleId);
+  const { userId, vehicle } = await requireVehicle(vehicleId, "publish");
   const when = form.get("quand") === "programmer" ? parseReunionLocal(String(form.get("date") ?? "")) : new Date();
   if (!when) redirect(`${path(vehicle.id)}?erreur=date`);
   const only = { instagram: form.get("instagram") === "on", facebook: form.get("facebook") === "on" };
@@ -24,7 +24,7 @@ export async function publishAction(vehicleId: string, form: FormData) {
 }
 
 async function own(vehicleId: string, publicationId: string) {
-  const { vehicle } = await requireVehicle(vehicleId);
+  const { vehicle } = await requireVehicle(vehicleId, "publish");
   const pub = await db.publication.findFirst({ where: { id: publicationId, vehicleId: vehicle.id } });
   if (!pub) throw new Error("Publication introuvable");
   return pub;
@@ -43,7 +43,7 @@ export async function cancelAction(vehicleId: string, publicationId: string) {
 }
 
 export async function boostAction(vehicleId: string, publicationId: string, form: FormData) {
-  const { userId, vehicle } = await requireVehicle(vehicleId);
+  const { userId, vehicle } = await requireVehicle(vehicleId, "publish");
   await own(vehicleId, publicationId);
   const res = await boostPublication(publicationId, Object.fromEntries(form));
   if ("error" in res) redirect(`${path(vehicle.id)}?erreur=boost-${res.error}`);
@@ -53,7 +53,7 @@ export async function boostAction(vehicleId: string, publicationId: string, form
 
 /** Mettre en ligne ou retirer le VO du site vitrine du garage. Rien ne part sans validation. */
 export async function siteAction(vehicleId: string, on: boolean) {
-  const { userId, vehicle } = await requireVehicle(vehicleId);
+  const { userId, vehicle } = await requireVehicle(vehicleId, "publish");
   if (on && !vehicle.validatedAt) redirect(`${path(vehicle.id)}?erreur=pas-valide`);
   await db.vehicle.update({
     where: { id: vehicle.id },
@@ -66,7 +66,7 @@ export async function siteAction(vehicleId: string, on: boolean) {
 
 /** Avec ou sans bannière, au choix pour les réseaux et pour le site (les supports restent validés). */
 export async function bannerUseAction(vehicleId: string, target: "social" | "site", on: boolean) {
-  const { vehicle } = await requireVehicle(vehicleId);
+  const { vehicle } = await requireVehicle(vehicleId, "publish");
   await db.vehicle.update({ where: { id: vehicle.id }, data: target === "social" ? { bannerOnSocial: on } : { bannerOnSite: on } });
   revalidatePath(`/vo/${vehicle.id}/publier`);
 }

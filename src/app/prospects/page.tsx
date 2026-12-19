@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { currentMembership } from "@/lib/session";
+import { requirePermission } from "@/lib/session";
 import { formatReunion } from "@/domain/publish/plan";
 import { internationalNumber, sitePath } from "@/domain/site/site";
 
@@ -15,16 +14,14 @@ const KIND: Record<string, string> = { FORM: "Demande", CALL: "Appel", WHATSAPP:
 
 async function handled(id: string) {
   "use server";
-  const { current } = await currentMembership();
-  if (!current) redirect("/");
+  const { membership: current } = await requirePermission("leads");
   await db.lead.updateMany({ where: { id, garageId: current.garageId }, data: { handledAt: new Date() } });
   revalidatePath("/prospects");
 }
 
 /** Demandes du site vitrine (à rappeler) et clics Appeler / WhatsApp / Itinéraire des 30 derniers jours. */
 export default async function LeadsPage() {
-  const { current } = await currentMembership();
-  if (!current) redirect("/");
+  const { membership: current } = await requirePermission("leads");
   const garage = current.garage;
   const since = daysAgo(30);
   const [forms, clicks] = await Promise.all([

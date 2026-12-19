@@ -1,6 +1,7 @@
 import { zipSync, strToU8 } from "fflate";
 import { db } from "@/lib/db";
 import { currentMembership } from "@/lib/session";
+import { hasPermission } from "@/domain/team/permissions";
 import { storage } from "@/server/storage";
 import { listAssets } from "@/server/assets";
 
@@ -11,6 +12,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const { id } = await params;
   const { current } = await currentMembership();
   if (!current) return new Response("Non connecté", { status: 401 });
+  if (!hasPermission(current, "publish")) return new Response("Accès refusé", { status: 403 });
   const vehicle = await db.vehicle.findFirst({ where: { id, garageId: current.garageId } });
   if (!vehicle) return new Response("Introuvable", { status: 404 });
   const slug = (vehicle.plate ?? vehicle.model).toLowerCase().replace(/[^a-z0-9]+/g, "-");

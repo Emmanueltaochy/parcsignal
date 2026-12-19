@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { PlateForm } from "./PlateForm";
 import { createManual } from "../actions";
+import { requirePermission } from "@/lib/session";
 
 export const metadata = { title: "Nouveau VO · ParcSignal" };
 
-export default function NouveauVoPage() {
+export default async function NouveauVoPage() {
+  await requirePermission("scan");
   return (
     <main className="mx-auto flex max-w-md flex-col gap-6 px-5 py-8">
       <header>

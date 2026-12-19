@@ -19,7 +19,7 @@ export default async function KitPage({ params, searchParams }: { params: Promis
   const { id } = await params;
   const { canal } = await searchParams;
   const c = CHANNELS[canal === "marketplace" ? "marketplace" : "leboncoin"];
-  const { vehicle } = await requireVehicle(id);
+  const { vehicle } = await requireVehicle(id, "publish");
   const listing = await db.listingText.findUnique({ where: { vehicleId: vehicle.id } });
   const slug = (vehicle.plate ?? vehicle.model).toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const photos = (await listAssets(vehicle.id, slug)).filter((a) => (a.kind === "BANNER" || a.kind === "CAROUSEL_ITEM") && a.url).slice(0, c.photos);

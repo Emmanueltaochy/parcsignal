@@ -71,9 +71,9 @@ export function todoList(i: TodoInput): Todo[] {
   const items: Todo[] = [
     { id: "leads", label: "prospects à rappeler", count: i.leadsToCall, href: "/prospects", tone: "alert" },
     { id: "failed", label: "publications en échec", count: i.failedPublications, href: "/#publications", tone: "alert" },
-    { id: "validate", label: "VO à relire et valider", count: toValidate, href: "/?filtre=valider", tone: "warn" },
-    { id: "complete", label: "fiches à compléter", count: toComplete, href: "/?filtre=brouillon", tone: "warn" },
-    { id: "stale", label: "VO en ligne depuis 3 semaines à relancer", count: i.staleCount, href: "/?filtre=relancer", tone: "info" },
+    { id: "validate", label: "VO à relire et valider", count: toValidate, href: "/stock?filtre=valider", tone: "warn" },
+    { id: "complete", label: "fiches à compléter", count: toComplete, href: "/stock?filtre=brouillon", tone: "warn" },
+    { id: "stale", label: "VO en ligne depuis 3 semaines à relancer", count: i.staleCount, href: "/stock?filtre=relancer", tone: "info" },
   ];
   return items.filter((t) => t.count > 0);
 }

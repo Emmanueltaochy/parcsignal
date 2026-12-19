@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { currentMembership } from "@/lib/session";
+import { canOpenVehicle } from "@/domain/team/permissions";
 import { SPIN_MAX_FRAMES, SPIN_MAX_FRAME_BYTES, isSpinKind } from "@/domain/spin/spin";
 import { SpinError, saveSpin } from "@/server/spin";
 
@@ -13,6 +14,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
   const { id } = await params;
   const { current } = await currentMembership().catch(() => ({ current: null }));
   if (!current) return error(401, "Session expirée : reconnectez-vous.");
+  if (!canOpenVehicle(current)) return error(403, "Votre compte n’a pas accès aux fiches du parc.");
   const vehicle = await db.vehicle.findFirst({ where: { id, garageId: current.garageId }, select: { id: true, garageId: true } });
   if (!vehicle) return error(404, "Véhicule introuvable.");
 

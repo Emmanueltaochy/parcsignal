@@ -1,15 +1,13 @@
 "use server";
-import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
-import { currentMembership } from "@/lib/session";
+import { requirePermission } from "@/lib/session";
 import { readPlateWithAi } from "@/server/plateOcr";
 
 export type ScanResult = { mode: "ai"; plates: string[] } | { mode: "local" } | { mode: "error" };
 
 /** Photo de la plaque → plaques lues par l'IA. `local` : pas d'IA, le téléphone lit lui-même. */
 export async function scanPlateAction(formData: FormData): Promise<ScanResult> {
-  const { current } = await currentMembership();
-  if (!current) redirect("/");
+  const { membership: current } = await requirePermission("scan");
   const file = formData.get("photo");
   if (!(file instanceof Blob) || file.size === 0 || file.size > 15_000_000) return { mode: "error" };
   try {

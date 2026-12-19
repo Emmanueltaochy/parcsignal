@@ -182,7 +182,7 @@ export function SettingsForm({ initial }: { initial: FormState }) {
         <Toggle label="Masquer les plaques" name="maskPlates" checked={v.maskPlates} onChange={set("maskPlates")} hint="Désactivé si vous posez une fausse plaque au nom du garage." />
       </Section>
 
-      <div className="fixed inset-x-0 bottom-0 border-t-2 border-line bg-paper/95 px-5 py-3 backdrop-blur">
+      <div className="above-nav fixed inset-x-0 border-t-2 border-line bg-paper/95 px-5 py-3 backdrop-blur">
         <div className="mx-auto flex max-w-2xl flex-col gap-2">
           {state.message && (
             <p role="status" className={`text-center font-semibold ${state.ok ? "text-moss" : "text-alert"}`}>

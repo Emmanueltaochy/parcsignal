@@ -5,7 +5,7 @@ import { requestGeneration } from "@/server/studio";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { currentMembership } from "@/lib/session";
+import { requirePermission } from "@/lib/session";
 import { normalizePlate } from "@/domain/plate/plate";
 import { PlateNotFoundError, type PlateData } from "@/domain/plate/provider";
 import { vehicleFormFromData, vehicleFormSchema } from "@/domain/vehicle/form";
@@ -16,10 +16,10 @@ export interface PlateState {
   error?: string;
 }
 
+/** Créer un VO demande l'autorisation « Ajouter des VO ». */
 async function requireGarage() {
-  const { userId, current } = await currentMembership();
-  if (!current) redirect("/");
-  return { userId, garageId: current.garageId };
+  const { userId, membership } = await requirePermission("scan");
+  return { userId, garageId: membership.garageId };
 }
 
 function prefill(d: PlateData) {
@@ -129,7 +129,7 @@ export async function saveVehicle(id: string, _prev: VehicleSaveState, formData:
 
 /** Réservé / Vendu / Remettre en vente / Archiver. Les visuels déjà créés reçoivent (ou perdent) le tampon. */
 export async function setStatusAction(id: string, action: StatusAction) {
-  const { userId, vehicle } = await requireVehicle(id);
+  const { userId, vehicle } = await requireVehicle(id, "status");
   if (!statusActions(vehicle.status).includes(action)) redirect(`/vo/${vehicle.id}`);
   const published = (await db.publication.count({ where: { vehicleId: vehicle.id, status: "PUBLISHED" } })) > 0;
   const status = applyStatusAction(action, published);

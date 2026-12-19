@@ -6,7 +6,7 @@ import { isBannerStyle } from "@/domain/render/bannerStyles";
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string; style: string }> }) {
   const { id, style } = await params;
   if (!isBannerStyle(style)) return new Response("Style inconnu", { status: 404 });
-  const { vehicle } = await requireVehicle(id);
+  const { vehicle } = await requireVehicle(id, "publish");
   try {
     const jpeg = await bannerPreview(vehicle.id, style);
     return new Response(new Uint8Array(jpeg), { headers: { "content-type": "image/jpeg", "cache-control": "private, max-age=300" } });

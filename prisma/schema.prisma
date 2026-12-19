@@ -123,6 +123,8 @@ model Membership {
   userId    String
   garageId  String
   role      Role
+  /// Autorisations d'un employé (voir src/domain/team/permissions.ts) ; ignoré pour le gérant.
+  permissions String[] @default([])
   createdAt DateTime @default(now())
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   garage    Garage   @relation(fields: [garageId], references: [id], onDelete: Cascade)

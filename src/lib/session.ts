@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "./db";
+import { hasPermission, type Permission } from "@/domain/team/permissions";
 
 export const GARAGE_COOKIE = "ps_garage";
 
@@ -30,5 +31,16 @@ export async function requireOwner() {
   const { userId, current } = await currentMembership();
   if (!current) redirect("/");
   if (current.role !== "OWNER") throw new Error("Réservé au propriétaire du garage");
+  return { userId, membership: current, garage: current.garage };
+}
+
+/**
+ * Employé sans l'autorisation demandée : retour à l'accueil avec un message.
+ * Le gérant passe toujours.
+ */
+export async function requirePermission(p: Permission) {
+  const { userId, current } = await currentMembership();
+  if (!current) redirect("/");
+  if (!hasPermission(current, p)) redirect(`/?interdit=${p}`);
   return { userId, membership: current, garage: current.garage };
 }

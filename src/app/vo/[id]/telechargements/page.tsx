@@ -8,7 +8,7 @@ const NAMES = { BANNER: "Bannière", CAROUSEL_ITEM: "Photo du carrousel", STORY:
 
 export default async function DownloadsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const { vehicle } = await requireVehicle(id);
+  const { vehicle } = await requireVehicle(id, "publish");
   const slug = (vehicle.plate ?? vehicle.model).toLowerCase().replace(/[^a-z0-9]+/g, "-");
   const assets = (await listAssets(vehicle.id, slug)).filter((a) => a.downloadUrl);
   return (

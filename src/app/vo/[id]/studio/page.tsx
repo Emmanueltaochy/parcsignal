@@ -32,7 +32,7 @@ const ERRORS: Record<string, string> = {
 export default async function StudioPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ erreur?: string; valide?: string }> }) {
   const { id } = await params;
   const { erreur, valide } = await searchParams;
-  const { vehicle, membership } = await requireVehicle(id);
+  const { vehicle, membership } = await requireVehicle(id, "publish");
   const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId }, include: { brand: true } });
   const settings = parseGarageSettings(garage.settings);
   const [assets, photos, listing] = await Promise.all([

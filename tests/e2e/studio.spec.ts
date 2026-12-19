@@ -70,7 +70,7 @@ test.describe("supports, vérification, kits", () => {
     await page.goto(publishUrl);
     await page.getByRole("button", { name: "Publier" }).click();
     await expect(page.getByText("✓ C’est parti.")).toBeVisible();
-    const suivi = page.getByRole("list").last();
+    const suivi = page.getByRole("list", { name: "Suivi" });
     await expect(suivi.getByText("✓ Publiée")).toHaveCount(2, { timeout: 15_000 });
     await expect(suivi.getByText("Programmée")).toHaveCount(2); // stories, 3 min après
 
