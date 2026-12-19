@@ -13,6 +13,8 @@ export function PlateScanner({ onPlate }: { onPlate: (plate: string, alternative
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const busy = useRef(false);
+  /** Dernière lecture : une plaque n'est retenue que lue deux fois de suite à l'identique. */
+  const lastRead = useRef<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [tries, setTries] = useState(0);
 
@@ -38,6 +40,7 @@ export function PlateScanner({ onPlate }: { onPlate: (plate: string, alternative
       streamRef.current = stream;
       setStatus("scanning");
       setTries(0);
+      lastRead.current = null;
       requestAnimationFrame(() => {
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -62,9 +65,13 @@ export function PlateScanner({ onPlate }: { onPlate: (plate: string, alternative
         const canvas = preparePlateImage(v, (v.videoWidth - sw) / 2, (v.videoHeight - sh) / 2, sw, sh);
         const found = await readPlate(canvas);
         setTries((t) => t + 1);
-        if (found[0]) {
+        // Un caractère mal lu donne une autre plaque valide (donc une autre voiture) :
+        // on attend deux lectures identiques avant de la proposer.
+        if (found[0] && found[0] === lastRead.current) {
           onPlate(found[0], found.slice(1));
           stop();
+        } else {
+          lastRead.current = found[0] ?? null;
         }
       } finally {
         busy.current = false;
