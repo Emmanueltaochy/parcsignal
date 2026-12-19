@@ -4,7 +4,7 @@ import { garageFacts, requireVehicle, vehicleFacts } from "@/server/vehicle";
 import { FIELD_LABELS, missingForGeneration } from "@/domain/vehicle/readiness";
 import { parseGarageSettings } from "@/domain/garage/settings";
 import { VehicleForm } from "./VehicleForm";
-import { setStatusAction } from "../actions";
+import { retryPlateLookup, setStatusAction } from "../actions";
 import { STATUS_ACTION_LABELS, statusActions } from "@/domain/vehicle/status";
 import { vehicleSitePath } from "@/domain/site/site";
 import { hasPermission, type Permission } from "@/domain/team/permissions";
@@ -158,12 +158,17 @@ export default async function VehiclePage({
       )}
 
       {notice && (
-        <p
+        <div
           role="status"
           className={`rounded-2xl p-4 font-semibold ${notice.tone === "ok" ? "bg-lime" : "bg-amber-200"}`}
         >
           {notice.text}
-        </p>
+          {plaque === "indisponible" && vehicle.plate && may("scan") && (
+            <form action={retryPlateLookup.bind(null, vehicle.id)} className="mt-3">
+              <button className="btn-ghost w-full bg-white">Réessayer la recherche</button>
+            </form>
+          )}
+        </div>
       )}
 
       <section

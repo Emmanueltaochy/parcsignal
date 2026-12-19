@@ -147,3 +147,27 @@ export async function setStatusAction(id: string, action: StatusAction) {
   }
   redirect(status === "ARCHIVED" ? "/" : `/vo/${vehicle.id}`);
 }
+
+/** « Réessayer la recherche » quand le service plaque était indisponible : ne remplit que les champs vides. */
+export async function retryPlateLookup(id: string) {
+  const { userId, vehicle } = await requireVehicle(id, "scan");
+  if (!vehicle.plate) redirect(`/vo/${id}`);
+  let notice = "trouvee";
+  try {
+    const { data } = await lookupPlate(vehicle.garageId, vehicle.plate);
+    const filled = prefill(data);
+    const update: Record<string, unknown> = {};
+    for (const [k, value] of Object.entries(filled)) {
+      const current = (vehicle as Record<string, unknown>)[k];
+      if (value !== undefined && value !== "" && (current === null || current === undefined || current === "")) update[k] = value;
+    }
+    const plateLookupId = (await db.plateLookup.findUnique({ where: { plateNormalized: vehicle.plate }, select: { id: true } }))?.id;
+    await db.vehicle.update({ where: { id: vehicle.id }, data: { ...update, plateLookupId } });
+  } catch (e) {
+    notice = e instanceof PlateNotFoundError ? "introuvable" : "indisponible";
+    console.warn(`[plaque] ${vehicle.plate} (nouvel essai) : ${(e as Error).message}`);
+  }
+  await db.auditLog.create({ data: { garageId: vehicle.garageId, userId, action: "vehicle.plate_retry", entity: "Vehicle", entityId: vehicle.id, data: { notice } } });
+  revalidatePath(`/vo/${id}`);
+  redirect(`/vo/${id}?plaque=${notice}`);
+}

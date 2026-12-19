@@ -11,7 +11,7 @@ export async function scanPlateAction(formData: FormData): Promise<ScanResult> {
   const file = formData.get("photo");
   if (!(file instanceof Blob) || file.size === 0 || file.size > 15_000_000) return { mode: "error" };
   try {
-    const res = await readPlateWithAi(Buffer.from(await file.arrayBuffer()));
+    const res = await readPlateWithAi(Buffer.from(await file.arrayBuffer()), { thorough: formData.get("mode") !== "auto" });
     if (!res) return { mode: "local" };
     if (res.costMicros > 0) {
       await db.costEvent.create({ data: { garageId: current.garageId, kind: "AI_VISION", provider: "claude", amountMicros: BigInt(res.costMicros) } });

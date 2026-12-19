@@ -56,6 +56,16 @@ test.describe("nouveau VO depuis la plaque", () => {
     await expect(page.getByLabel("Marque")).toHaveValue("");
   });
 
+  test("service plaque indisponible : « Réessayer la recherche » relance la consultation", async ({ page }) => {
+    await page.getByLabel("Plaque d’immatriculation").fill("GJ-321-WM");
+    await page.getByRole("button", { name: "Remplir la fiche", exact: true }).click();
+    await expect(page.getByText(/Fiche remplie depuis la plaque/)).toBeVisible();
+    await page.goto(page.url().split("?")[0] + "?plaque=indisponible");
+    await page.getByRole("button", { name: "Réessayer la recherche" }).click();
+    await expect(page.getByText(/Fiche remplie depuis la plaque/)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Réessayer la recherche" })).toHaveCount(0);
+  });
+
   test("prix barré inférieur au prix : refusé", async ({ page }) => {
     await page.getByLabel("Plaque d’immatriculation").fill("GJ-320-WM");
     await page.getByRole("button", { name: "Remplir la fiche", exact: true }).click();
