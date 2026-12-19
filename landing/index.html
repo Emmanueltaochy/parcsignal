@@ -217,13 +217,16 @@ section{padding:clamp(72px,10vw,128px) 0;position:relative}
 
 /* Étapes */
 .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:56px;counter-reset:s}
-.flow article{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px 22px 24px}
-.flow article:before{counter-increment:s;content:"0" counter(s);position:absolute;top:18px;right:20px;font:800 44px/1 var(--head);color:#e6eae3;letter-spacing:-.04em}
+.flow article{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:26px 22px 24px;overflow:hidden}
+.flow .shot{display:block;width:calc(100% + 44px);max-width:none;height:auto;aspect-ratio:4/3;object-fit:cover;margin:-26px -22px 22px;background:#e6eae3}
+.flow .shot+.ic{margin-top:-46px;position:relative;box-shadow:0 0 0 4px #fff}
+.flow article:nth-child(4) .shot+.ic{box-shadow:0 0 0 4px var(--forest)}
+.flow article:before{counter-increment:s;content:"0" counter(s);position:absolute;top:16px;right:18px;z-index:1;font:800 44px/1 var(--head);color:#fff;letter-spacing:-.04em;text-shadow:0 2px 14px #0008}
 .flow .ic{width:48px;height:48px;padding:11px;border-radius:14px;background:var(--ink);color:var(--lime);margin-bottom:18px}
 .flow h3{margin-bottom:8px}
 .flow p{color:var(--muted);font-size:15.5px;margin:0}
 .flow article:nth-child(4){background:var(--forest);color:#fff;border-color:var(--forest)}
-.flow article:nth-child(4) p{color:#c9d6cc}.flow article:nth-child(4):before{color:#ffffff1a}
+.flow article:nth-child(4) p{color:#c9d6cc}
 .flow article:nth-child(4) .ic{background:var(--lime);color:var(--ink)}
 
 /* Éventail des 7 supports */
@@ -804,10 +807,10 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
   <h2 id="t-flow" data-r>Quatre gestes, sur le parc.</h2>
   <p class="lead" data-r="2">Une application web : elle s’ouvre dans le navigateur du téléphone, sans passer par un store.</p>
   <div class="flow">
-   <article data-r><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><h3>Scannez la plaque</h3><p>La fiche se remplit depuis le fichier des immatriculations : marque, modèle, motorisation, année, puissance, énergie, boîte. Vous ajoutez le prix, le kilométrage et la finition.</p></article>
-   <article data-r="2"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><h3>Prenez 10 photos</h3><p>L’écran vous guide : avant, arrière, côtés, intérieur. Les photos sont classées dans le bon ordre.</p></article>
-   <article data-r="3"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><h3>Relisez et validez</h3><p>Bannière, story, vidéo, affichette, texte : vous vérifiez tout sur un seul écran. Rien n’est publié sans votre « Tout est bon ✓ ».</p></article>
-   <article data-r="4"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><h3>Choisissez où publier</h3><p>Instagram, page Facebook, site du garage, maintenant ou à l’heure choisie. Leboncoin et Marketplace sont prêts à copier.</p></article>
+   <article data-r><img class="shot" src="etape-plaque.webp" alt="Un vendeur scanne la plaque d’une voiture blanche avec son téléphone, sur le parc du garage." width="800" height="600" loading="lazy" decoding="async"><svg class="ic" aria-hidden="true"><use href="#i-scan"/></svg><h3>Scannez la plaque</h3><p>La fiche se remplit depuis le fichier des immatriculations : marque, modèle, motorisation, année, puissance, énergie, boîte. Vous ajoutez le prix, le kilométrage et la finition.</p></article>
+   <article data-r="2"><img class="shot" src="etape-photos.webp" alt="Le vendeur cadre la voiture à l’horizontale : une silhouette guide la photo à l’écran." width="800" height="600" loading="lazy" decoding="async"><svg class="ic" aria-hidden="true"><use href="#i-cam"/></svg><h3>Prenez 10 photos</h3><p>L’écran vous guide : avant, arrière, côtés, intérieur. Les photos sont classées dans le bon ordre.</p></article>
+   <article data-r="3"><img class="shot" src="etape-relecture.webp" alt="Au bureau, le vendeur relit la bannière, la story et l’affichette prêtes, pouce sur le bouton de validation." width="800" height="600" loading="lazy" decoding="async"><svg class="ic" aria-hidden="true"><use href="#i-shield"/></svg><h3>Relisez et validez</h3><p>Bannière, story, vidéo, affichette, texte : vous vérifiez tout sur un seul écran. Rien n’est publié sans votre « Tout est bon ✓ ».</p></article>
+   <article data-r="4"><img class="shot" src="etape-publication.webp" alt="Le vendeur montre la fiche de la voiture sur son téléphone à un couple de clients, devant la voiture." width="800" height="600" loading="lazy" decoding="async"><svg class="ic" aria-hidden="true"><use href="#i-send"/></svg><h3>Choisissez où publier</h3><p>Instagram, page Facebook, site du garage, maintenant ou à l’heure choisie. Leboncoin et Marketplace sont prêts à copier.</p></article>
   </div>
  </div>
 </section>
