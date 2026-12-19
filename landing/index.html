@@ -574,6 +574,44 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
  .lead-row{grid-template-columns:40px 1fr}.lead-row em{grid-column:2;justify-self:start}
  .when span{font-size:13px}
 }
+
+/* Vue 360° */
+.spin3{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,80px);align-items:center}
+.spinphone{margin:auto}
+.spinphone .screen{display:flex;flex-direction:column;background:#f3f5f1}
+.spinview{position:relative;margin:0 10px;border-radius:16px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.spinview img{width:100%;height:100%;object-fit:cover;display:block;animation:spinpan 6s ease-in-out infinite alternate}
+@keyframes spinpan{from{transform:scale(1.12) translateX(5%)}to{transform:scale(1.12) translateX(-5%)}}
+.spinview .b360{position:absolute;left:10px;top:10px;background:#000a;color:#fff;font:800 12px Inter;padding:4px 10px;border-radius:99px}
+.spinview .hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);white-space:nowrap;background:#000a;color:#fff;font:600 12px Inter;padding:6px 12px;border-radius:99px;display:flex;gap:6px;align-items:center}
+.spinview .hint .ic{width:16px;height:16px;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+.spinpills{display:flex;gap:6px;padding:10px}
+.spinpills span{padding:6px 12px;border-radius:99px;font:600 12px Inter;background:#fff;border:1px solid #0002}
+.spinpills span.on{background:#111;color:#fff;border-color:#111}
+.spinphone .fiche2{padding:4px 14px 0;font-size:12px}.spinphone .fiche2 p{margin:6px 0}
+.spinphone .fiche2 b{display:block;font:800 15px var(--head)}
+.spinphone .fiche2 strong{font:800 20px var(--head)}
+.film{display:flex;gap:12px;align-items:center;margin-top:28px;padding:16px 18px;border-radius:16px;background:#e9f3d8}
+.film .ic{width:44px;height:44px;padding:10px;border-radius:12px;background:var(--forest);color:var(--lime);flex:none}
+.film p{margin:0;font-size:15.5px}
+/* Parrainage */
+.ref{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,80px);align-items:center}
+.reftiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+.reftiles div{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:16px;padding:16px}
+.reftiles b{display:block;font:800 clamp(26px,3vw,34px)/1.1 var(--head);color:var(--lime);margin-bottom:6px}
+.reftiles span{font-size:14.5px;color:var(--soft)}
+.refcalc{background:#fff;color:var(--ink);border-radius:24px;padding:24px;box-shadow:0 40px 80px #0006}
+.refcalc h3{font-size:19px;margin-bottom:14px}
+.refcalc dl{margin:0;display:grid;gap:10px}
+.refcalc dl div{display:flex;justify-content:space-between;gap:12px;padding-bottom:10px;border-bottom:1px dashed var(--line);font-size:15.5px}
+.refcalc dt{color:var(--muted)}.refcalc dd{margin:0;font-weight:700;white-space:nowrap}
+.refcalc .tot{border:0;padding:12px 14px;margin-top:4px;border-radius:12px;background:var(--lime)}
+.refcalc .tot dt{color:var(--ink);font-weight:700}.refcalc .tot dd{font:800 22px var(--head)}
+.refcalc p{margin:12px 0 0;font-size:13px;color:var(--muted)}
+@media(max-width:900px){.spin3,.ref{grid-template-columns:1fr}.spin3 .spinphone{order:2}}
+@media(max-width:600px){.reftiles{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.spinview img{animation:none;transform:scale(1.12)}.spinview .hint .ic{animation:none}}
 @media(prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  *,*:before,*:after{animation:none!important;transition:none!important}
@@ -624,13 +662,13 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
  <div class="wrap">
   <a class="brand" href="#top" aria-label="ParcSignal, retour en haut"><svg aria-hidden="true"><use href="#i-logo"/></svg>ParcSignal</a>
   <nav class="nav" aria-label="Navigation principale">
-   <a href="#supports">Supports</a><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#rentabilite">Rentabilité</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a>
+   <a href="#supports">Supports</a><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#vue360">360°</a><a href="#rentabilite">Rentabilité</a><a href="#tarifs">Tarifs</a><a href="#parrainage">Parrainage</a><a href="#faq">FAQ</a>
    <a class="login" href="https://app.parcsignal.com/connexion">Connexion</a>
    <a class="btn" href="#essai">Essai gratuit</a>
   </nav>
   <details class="menu">
    <summary aria-label="Ouvrir le menu"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></summary>
-   <div><a href="#supports">Les 7 supports</a><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#rentabilite">Rentabilité</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a><a href="#essai">Essai gratuit</a><a class="login" href="https://app.parcsignal.com/connexion">Connexion <span>déjà client</span></a></div>
+   <div><a href="#supports">Les 7 supports</a><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#vue360">360°</a><a href="#rentabilite">Rentabilité</a><a href="#tarifs">Tarifs</a><a href="#faq">Questions</a><a href="#essai">Essai gratuit</a><a class="login" href="https://app.parcsignal.com/connexion">Connexion <span>déjà client</span></a></div>
   </details>
  </div>
 </header>
@@ -886,6 +924,33 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
  </div>
 </section>
 
+<!-- VUE 360 -->
+<section id="vue360" aria-labelledby="t-360">
+ <div class="wrap spin3">
+  <div class="phone spinphone" data-r role="img" aria-label="Exemple d’affichage : fiche véhicule avec la vue 360°, qu’on fait tourner en glissant le doigt">
+   <div class="screen" aria-hidden="true">
+    <div class="sitehd"><span>NAD <i>AUTOS</i></span><small style="font:600 10px Inter">Sainte-Clotilde</small></div>
+    <div class="spinpills"><span class="on">Extérieur</span><span>Intérieur</span></div>
+    <div class="spinview"><img src="clio-parc-43.webp" alt="" loading="lazy"><span class="b360">360°</span><span class="hint"><svg class="ic"><use href="#i-lr"/></svg>Glissez pour tourner</span></div>
+    <div class="fiche2"><p><b>Renault Clio TCe 90</b>2022 · 95 128 km<br><strong>10 900 €</strong></p></div>
+    <div class="gal2"><img src="clio-arriere.webp" alt="" loading="lazy"><img src="clio-tdb.webp" alt="" loading="lazy"><img src="clio-sieges.webp" alt="" loading="lazy"></div>
+    <div class="bbar"><span><svg class="ic"><use href="#i-call"/></svg>Appeler</span><span><svg class="ic"><use href="#i-wa"/></svg>WhatsApp</span><span><svg class="ic"><use href="#i-pin"/></svg>Itinéraire</span><span><svg class="ic"><use href="#i-heart"/></svg>Intéressé</span></div>
+   </div>
+  </div>
+  <div>
+   <p class="eyebrow" data-r>Nouveau · Vue 360°</p>
+   <h2 id="t-360" data-r>Le client fait le tour de la voiture, depuis son canapé.</h2>
+   <p class="lead" data-r="2">Le vendeur filme la voiture en marchant autour. ParcSignal transforme la vidéo en vue 360° : sur la fiche de votre site, l’acheteur fait tourner la voiture du bout du doigt.</p>
+   <ul class="checks" data-r="3">
+    <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Une vidéo de 30 secondes</b><span>Pas de photos à prendre une par une : un tour de la voiture, téléphone à la main, et c’est prêt.</span></div></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>L’intérieur aussi</b><span>15 secondes assis dans l’habitacle : tableau de bord, sièges, banquette.</span></div></li>
+    <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><div><b>Rien à installer pour l’acheteur</b><span>La vue tourne au doigt sur téléphone, à la souris sur ordinateur, directement sur la fiche.</span></div></li>
+   </ul>
+   <div class="film" data-r="4"><svg class="ic" aria-hidden="true"><use href="#i-video"/></svg><p><b>Compris dans toutes les formules.</b> Les images sont préparées dans le téléphone : pas de délai d’attente, pas de coût en plus.</p></div>
+  </div>
+ </div>
+</section>
+
 <!-- SUIVI -->
 <section id="suivi" aria-labelledby="t-suivi">
  <div class="wrap track3">
@@ -904,7 +969,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
    <p class="lead" data-r="2">Passez un VO en « Réservé » ou « Vendu » : le tampon se pose automatiquement sur ses visuels. Vous avez de quoi montrer que le parc tourne, sans refaire de montage.</p>
    <div class="cards3">
     <article data-r><svg class="ic" aria-hidden="true"><use href="#i-bell"/></svg><div><h3>Relance à 21 jours</h3><p>Un VO reste trop longtemps sur le parc ? ParcSignal vous le signale pour le remettre en avant.</p><div class="notif"><img src="i10-parc.webp" alt="" loading="lazy"><span><b>Hyundai i10</b> · 21 jours sur le parc. On le remet en avant ?</span></div></div></article>
-    <article data-r="2"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><div><h3>Toute l’équipe sur le même stock</h3><p>Plusieurs vendeurs, un stock partagé : chacun retrouve les fiches et leurs supports.</p></div></article>
+    <article data-r="2"><svg class="ic" aria-hidden="true"><use href="#i-users"/></svg><div><h3>Chaque vendeur voit ce que vous choisissez</h3><p>Un stock partagé, et des droits par personne : un vendeur peut scanner et compléter le stock sans voir vos chiffres ni vos clients.</p></div></article>
+    <article data-r="3"><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg><div><h3>Un tableau de bord clair</h3><p>Stock et sa valeur, ventes du mois, contacts, vues des fiches, VO à valider ou à relancer : tout sur un écran, au téléphone comme au bureau.</p></div></article>
    </div>
   </div>
  </div>
@@ -977,6 +1043,32 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 </section>
 
 <!-- TARIFS -->
+<!-- PARRAINAGE -->
+<section class="night" id="parrainage" aria-labelledby="t-ref">
+ <div class="wrap ref">
+  <div>
+   <p class="eyebrow" data-r>Parrainage</p>
+   <h2 id="t-ref" data-r>Parrainez un confrère. Touchez 20&nbsp;% de son abonnement.</h2>
+   <p class="lead" data-r="2">Chaque garage a son lien de parrainage, à partager par WhatsApp ou en QR code. Votre confrère s’abonne moins cher, et vous recevez une commission chaque mois.</p>
+   <div class="reftiles" data-r="3">
+    <div><b>−10 %</b><span>pour le garage parrainé, pendant 12 mois</span></div>
+    <div><b>20 %</b><span>de ce qu’il paie, reversés à vous chaque mois, pendant 12 mois</span></div>
+    <div><b>Auto</b><span>virement sur le compte bancaire de votre garage, relevé mensuel inclus</span></div>
+   </div>
+  </div>
+  <div class="refcalc" data-r="2">
+   <h3>Exemple : un confrère en formule Pro</h3>
+   <dl>
+    <div><dt>Prix Pro</dt><dd>149 € HT / mois</dd></div>
+    <div><dt>Il paie, avec −10 %</dt><dd>134,10 € HT / mois</dd></div>
+    <div><dt>Votre commission (20 %)</dt><dd>26,82 € / mois</dd></div>
+    <div class="tot"><dt>Sur 12 mois</dt><dd>321,84 €</dd></div>
+   </dl>
+   <p>Commission calculée sur les factures payées par le garage parrainé, hors taxes. Versée par Stripe sur votre compte bancaire, une fois votre compte relié. Pas de limite de filleuls.</p>
+  </div>
+ </div>
+</section>
+
 <section id="tarifs" aria-labelledby="t-price" style="padding-top:0">
  <div class="wrap">
   <p class="eyebrow" data-r>Tarifs</p>
@@ -997,6 +1089,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Photos studio et plaques masquées</li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Bannières et affichettes à télécharger</li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Site vitrine</li>
+     <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Vue 360° filmée</li>
     </ul>
     <a class="btn" href="#essai" data-plan="Découverte">Essayer Découverte</a>
    </article>
@@ -1022,6 +1115,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>50 nouveaux VO par mois</li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Tout Pro</li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>3 accès vendeurs</li>
+     <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Droits choisis par vendeur</li>
      <li><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg>Stock partagé</li>
     </ul>
     <a class="btn" href="#essai" data-plan="Parc">Essayer Parc</a>
@@ -1039,6 +1133,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
    <details><summary>ParcSignal publie-t-il sur Leboncoin ?</summary><p>Pas directement. Pour Leboncoin et Facebook Marketplace, ParcSignal prépare le titre, le texte et les photos dans le bon ordre : vous les collez dans votre compte en quelques minutes. Instagram et votre page Facebook, eux, sont publiés automatiquement.</p></details>
    <details><summary>Quelque chose peut-il partir sans mon accord ?</summary><p>Non. Chaque VO passe par un écran de vérification : prix, kilométrage, photos, texte, visuels. Le vendeur valide avec « Tout est bon ✓ », puis choisit où et quand publier.</p></details>
    <details><summary>Faut-il un ordinateur ?</summary><p>Le téléphone suffit : ParcSignal s’ouvre dans son navigateur, sans application à installer depuis un store. Vous pouvez aussi l’utiliser sur ordinateur pour relire vos fiches ou gérer votre stock.</p></details>
+   <details><summary>Comment marche la vue 360° ?</summary><p>Le vendeur filme la voiture en faisant le tour, 30 à 40 secondes, et l’intérieur s’il le souhaite. Le téléphone découpe la vidéo en images, et la fiche du véhicule sur votre site affiche une vue qu’on fait tourner au doigt. C’est compris dans toutes les formules.</p></details>
+   <details><summary>Mes vendeurs voient-ils mon chiffre d’affaires ?</summary><p>Seulement si vous le décidez. Pour chaque vendeur, vous cochez ce qu’il peut faire : ajouter des VO, gérer le stock, publier, passer en réservé ou vendu, voir les prospects, voir les chiffres du garage. Les réglages et l’abonnement restent réservés au gérant.</p></details>
+   <details><summary>Comment fonctionne le parrainage ?</summary><p>Vous partagez votre lien ou votre QR code. Le garage qui s’abonne avec paie 10 % de moins pendant 12 mois, et vous recevez 20 % de ce qu’il paie (hors taxes) chaque mois pendant 12 mois, par virement sur le compte bancaire de votre garage. Vous retrouvez vos filleuls, vos versements et vos relevés dans l’espace Parrainage.</p></details>
    <details><summary>Où sont hébergées mes données ?</summary><p>En France.</p></details>
    <details><summary>Y a-t-il un engagement ?</summary><p>Aucun. L’essai dure 14 jours sans carte bancaire, puis l’abonnement est mensuel.</p></details>
    <details><summary>Comment résilier ?</summary><p>Sur simple demande, à tout moment. L’abonnement étant mensuel et sans engagement, vous arrêtez quand vous voulez.</p></details>
@@ -1069,7 +1166,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 <footer class="foot">
  <div class="wrap">
   <a class="brand" href="#top" style="color:#fff"><svg aria-hidden="true"><use href="#i-logo"/></svg>ParcSignal</a>
-  <nav aria-label="Pied de page"><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#tarifs">Tarifs</a><a href="#faq">FAQ</a><a href="mailto:cabinet@taochyconsulting.fr">Contact</a><a href="https://app.parcsignal.com/connexion">Connexion</a></nav>
+  <nav aria-label="Pied de page"><a href="#parcours">Comment ça marche</a><a href="#site">Site vitrine</a><a href="#tarifs">Tarifs</a><a href="#parrainage">Parrainage</a><a href="#faq">FAQ</a><a href="mailto:cabinet@taochyconsulting.fr">Contact</a><a href="https://app.parcsignal.com/connexion">Connexion</a></nav>
   <span>Fait à La Réunion</span>
  </div>
 </footer>
