@@ -49,7 +49,7 @@ une vue « avant gauche » montre l'avant et le flanc côté conducteur.`;
 
 /** Production : Claude regarde une miniature (480 px suffit et coûte peu). */
 export class ClaudeVisionClassifier implements VisionClassifier {
-  private readonly client = new Anthropic();
+  private readonly client = new Anthropic({ timeout: 60_000, maxRetries: 1 });
 
   async classify({ jpeg, views }: { jpeg: Buffer; views: ViewDef[]; declaredView: string | null }): Promise<VisionResult> {
     const ids = views.map((v) => v.id);

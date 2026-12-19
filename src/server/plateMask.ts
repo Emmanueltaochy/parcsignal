@@ -27,7 +27,7 @@ export async function locatePlates(jpeg: Buffer): Promise<{ boxes: Box[]; costMi
   const schema = z.object({
     plates: z.array(z.object({ x: z.number(), y: z.number(), width: z.number(), height: z.number() })),
   });
-  const client = new Anthropic();
+  const client = new Anthropic({ timeout: 45_000, maxRetries: 1 });
   const res = await client.beta.messages.parse({
     model: VISION_MODEL,
     max_tokens: 4000,

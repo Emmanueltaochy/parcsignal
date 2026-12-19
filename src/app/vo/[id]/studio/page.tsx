@@ -11,6 +11,7 @@ import { services } from "@/lib/env";
 import { AutoRefresh } from "./AutoRefresh";
 import { TextEditor } from "./TextEditor";
 import { generateAction, movePhotoAction, validateAction, videoAction } from "./actions";
+import { expireStalledAssets } from "@/server/studio";
 import { garageAccess } from "@/server/billing";
 import { can } from "@/domain/billing/access";
 import { bannerVariants, resolveBannerStyle } from "@/domain/render/bannerStyles";
@@ -35,6 +36,7 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
   const { vehicle, membership } = await requireVehicle(id, "publish");
   const garage = await db.garage.findUniqueOrThrow({ where: { id: vehicle.garageId }, include: { brand: true } });
   const settings = parseGarageSettings(garage.settings);
+  await expireStalledAssets(vehicle.id);
   const [assets, photos, listing] = await Promise.all([
     listAssets(vehicle.id, (vehicle.plate ?? vehicle.model).toLowerCase()),
     listPhotos(vehicle.id),
@@ -116,6 +118,7 @@ export default async function StudioPage({ params, searchParams }: { params: Pro
           {failed.length > 0 && (
             <div role="alert" className="rounded-2xl bg-alert p-4 font-semibold text-white">
               {failed.length} support(s) en échec.
+              {failed[0]?.error && <span className="mt-1 block text-sm font-normal opacity-90">Détail : {failed[0].error}</span>}
               <form action={generateAction.bind(null, vehicle.id)} className="mt-2">
                 <button className="underline">Réessayer</button>
               </form>

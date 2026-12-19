@@ -35,14 +35,15 @@ function demoHook(l: VisualLabels): string {
 export async function writeHook(l: VisualLabels, rules: Rule[], forbiddenHint: string[]): Promise<HookResult> {
   if (services.ai !== "live" || !env.ANTHROPIC_API_KEY) return { hook: demoHook(l), provider: "demo", costMicros: 0 };
 
-  const client = new Anthropic();
+  const client = new Anthropic({ timeout: 30_000, maxRetries: 1 });
   const schema = z.object({ accroche: z.string() });
   let costMicros = 0;
   const facts = [l.title, l.version, l.year && `année ${l.year}`, l.km, l.energy, l.gearbox && `boîte ${l.gearbox.toLowerCase()}`]
     .filter(Boolean)
     .join(", ");
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await client.beta.messages.parse({
+    const res = await client.beta.messages
+      .parse({
       model: TEXT_MODEL,
       max_tokens: 4000,
       betas: ["server-side-fallback-2026-07-01"],
@@ -54,7 +55,12 @@ export async function writeHook(l: VisualLabels, rules: Rule[], forbiddenHint: s
         "sans superlatif invérifiable. N'invente aucun équipement, aucune couleur et aucune garantie. " +
         `Mots interdits : ${forbiddenHint.join(", ") || "aucun"}.`,
       messages: [{ role: "user", content: `Voiture : ${facts}.` }],
-    });
+      })
+      .catch((e: Error) => {
+        console.warn(`[texte] accroche IA indisponible : ${e.message}`);
+        return null;
+      });
+    if (!res) break;
     costMicros += Math.round(((res.usage.input_tokens * 4 + res.usage.output_tokens * 20) / 1e6) * 0.92 * 1e6);
     const hook = res.stop_reason === "refusal" ? null : res.parsed_output?.accroche.trim().replace(/^["«\s]+|["»\s]+$/g, "");
     if (hook && checkRules(hook, rules.filter((r) => r.kind === "FORBIDDEN_PHRASE")).length === 0) {

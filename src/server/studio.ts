@@ -233,9 +233,14 @@ export async function generateAll(vehicleId: string) {
   let shared: Awaited<ReturnType<typeof templateInput>> | undefined;
   const getInput = async () => (shared ??= await templateInput(ctx, slug === "pop-car" ? 2400 : 1600));
 
-  await writeListing(ctx);
+  try {
+    await writeListing(ctx);
+  } catch (e) {
+    console.error("[studio] texte en échec", e);
+  }
 
-  for (const asset of assets) {
+  try {
+    for (const asset of assets) {
     if (asset.kind === "VIDEO") continue;
     try {
       const { input, inputKey } = await getInput();
@@ -270,6 +275,8 @@ export async function generateAll(vehicleId: string) {
           ? await blurredFrame(jpeg, { width: 1080, height: 1350, quality: exp.jpegQuality })
           : await plainJpeg(jpeg, { maxSide: exp.keepOriginalPhotos ? null : 2048, quality: exp.jpegQuality });
       } else {
+        // Photo retirée du carrousel entre-temps : ce support n'a plus lieu d'être.
+        await db.asset.delete({ where: { id: asset.id } });
         continue;
       }
       const key = `${prefix}/${asset.kind.toLowerCase()}-${asset.variant}-${inputHash.slice(0, 8)}.${ext}`;
@@ -280,7 +287,30 @@ export async function generateAll(vehicleId: string) {
       console.error(`[studio] ${asset.kind}/${asset.variant} en échec`, e);
       await db.asset.update({ where: { id: asset.id }, data: { status: "FAILED", error: e instanceof Error ? e.message.slice(0, 300) : "Erreur" } });
     }
+    }
+  } finally {
+    // Aucun support ne doit rester « en préparation » une fois le passage terminé.
+    await failStuckAssets(vehicleId, "Création interrompue : réessayez.");
   }
+}
+
+/** Au-delà, un support « en préparation » est considéré bloqué (worker arrêté, panne…). */
+const STALL_MS = 5 * 60_000;
+
+/** Supports bloqués depuis plus de 5 minutes : marqués en échec pour proposer « Réessayer ». */
+export async function expireStalledAssets(vehicleId: string) {
+  await db.asset.updateMany({
+    where: { vehicleId, kind: { not: "VIDEO" }, status: { in: ["PENDING", "RUNNING"] }, updatedAt: { lt: new Date(Date.now() - STALL_MS) } },
+    data: { status: "FAILED", error: "Création bloquée : réessayez." },
+  });
+}
+
+/** Supports encore « en préparation » : marqués en échec pour pouvoir réessayer. */
+export async function failStuckAssets(vehicleId: string, error: string) {
+  await db.asset.updateMany({
+    where: { vehicleId, kind: { not: "VIDEO" }, status: { in: ["PENDING", "RUNNING"] } },
+    data: { status: "FAILED", error },
+  });
 }
 
 /** Texte d'annonce : gabarit + accroche IA éventuelle + règles ; un texte modifié à la main est conservé. */

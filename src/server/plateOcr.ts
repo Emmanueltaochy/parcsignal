@@ -29,7 +29,7 @@ function platesOf(output: { plates: string[] } | null | undefined): string[] {
 
 /** Lecture rapide (Haiku, sans réflexion) : c'est elle qui rend le scan quasi immédiat. */
 async function readFast(jpeg: Buffer) {
-  const res = await new Anthropic().beta.messages.parse({
+  const res = await new Anthropic({ timeout: 20_000, maxRetries: 1 }).beta.messages.parse({
     model: PLATE_FAST_MODEL,
     max_tokens: 300,
     thinking: { type: "disabled" },
@@ -43,7 +43,7 @@ async function readFast(jpeg: Buffer) {
 
 /** Lecture approfondie (modèle principal) : seulement quand la lecture rapide n'a rien trouvé sur une photo choisie. */
 async function readThorough(jpeg: Buffer) {
-  const res = await new Anthropic().beta.messages.parse({
+  const res = await new Anthropic({ timeout: 20_000, maxRetries: 1 }).beta.messages.parse({
     model: VISION_MODEL,
     max_tokens: 2000,
     betas: ["server-side-fallback-2026-07-01"],
